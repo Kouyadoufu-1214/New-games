@@ -199,11 +199,6 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 .op-hero .cap b{font-family:var(--font-display);font-weight:800;font-size:clamp(48px,14vw,72px);line-height:1;color:#2b1d22;text-shadow:3px 3px 0 #fff}
 .op-hero .cap i{font-style:normal;font-weight:900;font-size:13px;color:var(--hc);letter-spacing:.4em}
 .op-hero .cap q{quotes:"「" "」";font-family:var(--font-display);font-weight:800;font-size:clamp(14px,4.2vw,18px);color:#2b1d22;background:rgba(255,255,255,.85);border-radius:10px;padding:6px 10px;margin-top:8px;line-height:1.6}
-.op-trio{background:linear-gradient(180deg,#f3e4c8,#e8d2a8)}
-.op-trio .row{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:560px;margin-bottom:8vh;gap:0}
-.op-trio .tp{position:relative;flex:none;width:34%;aspect-ratio:200/240;animation:rise .6s cubic-bezier(.2,1.2,.4,1) both}
-.op-trio .tp.big{width:44%;z-index:2;margin:0 -6%}
-.op-trio .tp span{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:99px}
 .op-cap{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-family:var(--font-display);font-weight:800;font-size:clamp(17px,5vw,22px);letter-spacing:.14em;color:#2b1d22;text-shadow:0 1px 0 #fff,0 0 10px #fff;animation:capIn .7s .2s both;padding:0 16px}
 .op-cap.lt{color:#fff3e8;text-shadow:0 2px 8px #000}
 .op-people{background:radial-gradient(circle at 50% 40%,#fff6e4,#ecd9b4)}
@@ -244,13 +239,6 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
   background:radial-gradient(circle at 50% 40%,#fff,var(--hb));border:3px solid #fff;outline:2px solid var(--hc);box-shadow:0 8px 20px rgba(40,20,30,.3);
   transform:rotate(-4deg);animation:cutIn .5s .3s cubic-bezier(.2,1.4,.4,1) both}
 .op-hero .cut.rt{left:auto;right:6%;transform:rotate(4deg);animation-name:cutInR}
-.op-allies{background:linear-gradient(180deg,#f6ead2,#e9d6b0)}
-.op-allies::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 23%,rgba(140,100,50,.12) 23% 23.6%),repeating-linear-gradient(0deg,transparent 0 31%,rgba(140,100,50,.12) 31% 31.8%)}
-.op-allies .row{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:560px;margin-bottom:10vh}
-.op-allies .al{position:relative;flex:none;width:40%;aspect-ratio:200/250;margin:0 -4%;animation:rise .55s cubic-bezier(.2,1.2,.4,1) both}
-.op-allies .al.a1{width:46%;z-index:2}
-.op-allies .al.a1{animation-delay:.12s}.op-allies .al.a2{animation-delay:.24s}
-.op-allies .al span{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:99px;z-index:3}
 .op-crowd{background:radial-gradient(circle at 50% 35%,#fff7e6,#ead3a8);justify-content:center;gap:10px;padding-bottom:12vh}
 .op-crowd .mq{position:relative;width:100%;overflow:hidden;padding:4px 0}
 .op-crowd .mq em{position:absolute;left:8px;top:0;z-index:2;font-style:normal;font-family:var(--font-display);font-weight:800;font-size:13px;color:#fff;background:#6a3a2a;border-radius:4px;padding:1px 8px}
@@ -292,16 +280,6 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 .op-kv .kvh .h0{animation-delay:.2s}.op-kv .kvh .h1{animation-delay:.55s}.op-kv .kvh .h2{animation-delay:.9s}.op-kv .kvh .h3{animation-delay:1.25s}
 .op-town.slow .pano{animation-duration:6.5s}
 .op-town.wide .pano{animation:panUp 3.4s cubic-bezier(.3,.6,.2,1) both}
-.op-me{background:#fbe6cf;overflow:hidden}
-.op-me .pano{position:absolute;inset:0;filter:saturate(.75) brightness(1.05);animation:drift 6.2s linear both}
-.op-me .pano svg{width:100%;height:100%;display:block}
-.op-me .mp{position:absolute;left:0;right:0;bottom:0;height:min(64%,560px);animation:rise .9s .2s cubic-bezier(.2,1,.3,1) both;filter:drop-shadow(0 8px 16px rgba(40,20,20,.3))}
-.op-me .tag{position:absolute;left:50%;top:calc(30% + env(safe-area-inset-top,0px));transform:translateX(-50%);font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.3em;color:#fff;background:rgba(43,38,34,.7);padding:4px 14px;border-radius:4px;animation:capIn .6s 1.2s both;white-space:nowrap}
-.op-trio .kite{position:absolute;top:18%;left:-20%;width:70px;z-index:3;animation:kiteX 3.2s linear both}
-.op-trio .kite svg{width:100%;display:block}
-.op-trio .tp{transition:transform .4s cubic-bezier(.2,1.4,.4,1),filter .4s}
-.op-trio.lord .tp:first-child{transform:scale(1.18) translateY(-4%);z-index:3}
-.op-trio.lord .tp:not(:first-child){filter:brightness(.82) saturate(.8)}
 .op-bloom{background:radial-gradient(circle at 50% 60%,#fff6f8 0%,#ffd9e2 45%,#f2b4c4 100%)}
 .op-bloom .burst{position:absolute;left:50%;top:58%;width:160vmax;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,255,255,.55) 0 6deg,transparent 6deg 18deg);animation:spin 18s linear infinite,fadeIn .5s both}
 .op-bloom .row{position:absolute;left:0;right:0;bottom:0;height:min(62%,540px);display:flex;justify-content:center;align-items:flex-end}
@@ -333,6 +311,19 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 @keyframes heartRise{0%{opacity:0;translate:0 0}15%{opacity:.9}100%{opacity:0;translate:0 -110vh}}
 @keyframes knotIn{0%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.2)}100%{opacity:1;transform:translate(-50%,-50%) rotate(45deg)}}
 @media (prefers-reduced-motion: reduce){.op-bloom .burst,.op-sky .sun{animation:none}}
+.op-stage{background:#2a2420}
+.op-stage .sbg{position:absolute;inset:-4%;filter:blur(2.2px) saturate(.92) brightness(1.02);animation:drift 6s linear both}
+.op-stage .sbg svg{width:100%;height:100%;display:block}
+.op-stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(20,10,5,.28))}
+.op-stage .sp{position:absolute;bottom:0;height:min(66%,580px);aspect-ratio:200/240;z-index:2;filter:drop-shadow(0 8px 18px rgba(30,15,10,.4));animation:rise .8s .1s cubic-bezier(.2,1,.3,1) both}
+.op-stage .sp.c{left:50%;translate:-50% 0}
+.op-stage.duo .sp.l{left:-20%;height:min(60%,520px);z-index:3}
+.op-stage.duo .sp.r{right:-30%;bottom:13%;height:min(44%,380px);animation-delay:.3s;filter:brightness(.94) drop-shadow(0 8px 18px rgba(30,15,10,.4))}
+.op-stage.hall .sp.big{height:min(72%,640px);bottom:4%}
+.op-stage.hall .sp.fr{right:-20%;bottom:-8%;height:min(40%,360px);animation-delay:.4s;filter:brightness(.9) drop-shadow(0 8px 18px rgba(30,15,10,.4))}
+.op-stage .tag{position:absolute;left:50%;top:calc(16% + env(safe-area-inset-top,0px));translate:-50% 0;z-index:3;font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:.3em;color:#fff;background:rgba(43,38,34,.72);padding:4px 14px;border-radius:4px;animation:capIn .6s .5s both;white-space:nowrap}
+.op-stage .kite{position:absolute;top:16%;left:-20%;width:70px;z-index:3;animation:kiteX 3.2s linear both}
+.op-stage .kite svg{width:100%;display:block}
 .op-bfx{position:absolute;inset:0;z-index:11;pointer-events:none;background:#fff;opacity:0}
 .op-bfx.on{animation:bfx .32s ease-out}
 .patw{position:absolute;inset:0;overflow:hidden;z-index:0}
@@ -369,12 +360,6 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 .mi-kae .eyes{position:absolute;left:0;right:0;top:42%;height:17%;z-index:7;opacity:0;pointer-events:none;background:#000;border-block:2px solid #c03040;transition:opacity .15s}
 .mi-kae .eyes .pt{width:100%;height:100%}
 .mi-kae.glare .eyes{opacity:1;animation:eyeIn .35s cubic-bezier(.2,1,.3,1)}
-.ono{position:absolute;z-index:6;font-family:var(--font-display);font-weight:800;font-size:clamp(28px,9vw,46px);line-height:1;color:#fff;-webkit-text-stroke:4px var(--oc);paint-order:stroke;transform:rotate(var(--r));animation:onoPop 1.3s cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
-.bubble{position:absolute;z-index:6;background:#fff;border:3px solid #e0603a;border-radius:22px;padding:6px 16px;font-weight:900;font-size:clamp(17px,5vw,22px);color:#e0603a;animation:onoPop 2s cubic-bezier(.2,1.6,.4,1) both;white-space:nowrap}
-.bubble::after{content:"";position:absolute;right:22px;bottom:-14px;border:8px solid transparent;border-top:10px solid #e0603a}
-.mk{position:absolute;z-index:6;width:44px;height:44px;animation:markPop 1.5s cubic-bezier(.2,1.6,.4,1) both}
-.mk svg{width:100%;height:100%;display:block}
-.coin{position:absolute;bottom:12%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c0,#e8b830 60%,#a87a10);border:2px solid #8a6010;animation:coinUp 1.4s ease-out both}
 .op-flash1 .bigface{position:absolute;left:50%;top:44%;width:min(84vw,420px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:6px solid #fff;box-shadow:0 10px 30px rgba(60,20,40,.25);z-index:2;animation:faceZoom .5s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes bfx{0%{opacity:.22}100%{opacity:0}}
 @keyframes patPulse{0%{transform:scale(1.04)}100%{transform:none}}
@@ -385,9 +370,6 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 @keyframes glint{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
 @keyframes steam{0%{opacity:0;transform:translateY(0) scaleX(1)}30%{opacity:.9}100%{opacity:0;transform:translateY(-50px) scaleX(-1)}}
 @keyframes eyeIn{0%{transform:scaleY(0)}100%{transform:none}}
-@keyframes onoPop{0%{opacity:0;transform:rotate(var(--r,0deg)) scale(.3)}18%{opacity:1;transform:rotate(var(--r,0deg)) scale(1.12)}30%{transform:rotate(var(--r,0deg)) scale(1)}80%{opacity:1}100%{opacity:0;transform:rotate(var(--r,0deg)) translateY(-10px)}}
-@keyframes markPop{0%{opacity:0;transform:scale(0) rotate(-30deg)}25%{opacity:1;transform:scale(1.2)}40%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
-@keyframes coinUp{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-55vh) rotateY(720deg)}}
 @keyframes faceZoom{0%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}100%{opacity:1;transform:translate(-50%,-50%)}}
 @media (prefers-reduced-motion: reduce){.pat,.flw span,.mi-koha .op-pt.wave{animation:none!important}}
 .petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
@@ -1390,6 +1372,107 @@ function npcImg(k, expr = 'normal', opt = {}) {
   const face = P ? `<image x="${P[0]}" y="${P[1]}" width="${P[2]}" height="${P[3]}" href="${npcURL(`${k}~${expr}`, P[4])}"/>` : '';
   return `<svg class="pt hero npc ex-${expr}" viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="${view === 'face' || view === 'eyes' ? 'xMidYMid slice' : 'xMidYMax meet'}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`
     + `<g${view === 'face' || view === 'eyes' ? '' : ' class="hb-br"'}><g${cut && view === 'stand' ? ' mask="url(#npcFade)"' : ''}>${base}${face}</g></g></svg>`;
+}
+
+/* ======================= 恋普請: painted scene backgrounds for the opening (portrait 360x640, drawn soft-focus behind the characters) ======================= */
+const BG_CACHE = {};
+function bgSvg(kind) {
+  if (BG_CACHE[kind]) return BG_CACHE[kind];
+  const R = makeRandP(kind.length * 97 + kind.charCodeAt(0)), r = (a, b) => a + R() * (b - a), f = (n) => n.toFixed(1);
+  const o = [], g = [];
+  const lg = (id, stops, x2 = 0, y2 = 1) => g.push(`<linearGradient id="bg${kind}${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([p, c]) => `<stop offset="${p}" stop-color="${c}"/>`).join('')}</linearGradient>`);
+  const U = (id) => `url(#bg${kind}${id})`;
+  const rect = (x, y, w, h, fill, extra = '') => o.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fill}" ${extra}/>`);
+  const path = (d, fill, extra = '') => o.push(`<path d="${d}" fill="${fill}" ${extra}/>`);
+  const line = (x1, y1, x2, y2, c, w, extra = '') => o.push(`<path d="M${f(x1)},${f(y1)} L${f(x2)},${f(y2)}" stroke="${c}" stroke-width="${w}" ${extra}/>`);
+  /* tatami floor in one-point perspective from the horizon y0 down to the bottom */
+  const tatami = (y0, c1, c2, edge) => {
+    path(`M0,${y0} L360,${y0} L360,640 L0,640 Z`, U('tat'));
+    lg('tat', [[0, c1], [1, c2]]);
+    for (let i = -6; i <= 6; i++) line(180 + i * 34, y0, 180 + i * 120, 640, edge, 1.6, 'opacity=".55"');
+    for (const t of [0.12, 0.3, 0.55, 0.9]) { const y = y0 + (640 - y0) * t; line(0, y, 360, y, edge, 2.2, 'opacity=".6"'); }
+  };
+  const sky = (c1, c2, c3) => { lg('sky', [[0, c1], [0.6, c2], [1, c3]]); rect(0, 0, 360, 640, U('sky')); };
+  const clouds = (n, y0, y1, c) => { for (let i = 0; i < n; i++) { const x = r(-40, 360), y = r(y0, y1), w = r(60, 130); o.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="${f(w * 0.22)}" fill="${c}" opacity="${r(0.5, 0.85).toFixed(2)}"/>`); } };
+  const hills = (y, amp, col, seed = 0) => { let d = `M-10,640 L-10,${y}`; for (let x = 0; x <= 380; x += 40) d += ` Q${x + 20},${f(y - amp * (0.4 + Math.sin(x * 0.02 + seed) * 0.6))} ${x + 40},${f(y + Math.sin(x * 0.05 + seed) * amp * 0.3)}`; path(d + ' L380,640 Z', col); };
+  const grass = (y0, y1, n, c, h = 22) => { for (let i = 0; i < n; i++) { const x = r(-10, 370), y = r(y0, y1), s = 0.5 + (y - y0) / (y1 - y0 + 1); o.push(`<path d="M${f(x)},${f(y)} q${f(r(-6, 6))},${f(-h * s)} ${f(r(-10, 10))},${f(-h * 1.6 * s)}" stroke="${c}" stroke-width="${f(1.2 + s)}" fill="none" stroke-linecap="round"/>`); } };
+  if (kind === 'gosho') {   /* imperial palace: vermilion pillars, bamboo blinds, brocade-edged dais */
+    lg('wall', [[0, '#f6e6c4'], [1, '#e9cf9a']]); rect(0, 0, 360, 640, U('wall'));
+    for (let i = 0; i < 9; i++) o.push(`<path d="M${40 * i - 20},0 L${40 * i + 60},640" stroke="#fff6dc" stroke-width="18" opacity=".18"/>`);
+    tatami(430, '#d8c98e', '#b6a35e', '#8a7a40');
+    path('M20,470 L340,470 L360,520 L0,520 Z', '#efe2b8'); for (let x = 0; x < 360; x += 12) rect(x, 470, 6, 6, x % 24 ? '#c03a4a' : '#2a6a5a'); rect(0, 516, 360, 6, '#7a2a3a');
+    for (const [x, w] of [[30, 26], [304, 26], [118, 12], [230, 12]]) { rect(x, 0, w, 440, '#c8402e'); rect(x + w * 0.65, 0, w * 0.35, 440, '#9a2a1e'); rect(x - 3, 420, w + 6, 16, '#3a2418'); }
+    rect(0, 40, 360, 22, '#4a2a1a'); rect(0, 62, 360, 6, '#c9a040');
+    for (const [x0, x1] of [[56, 118], [130, 230], [242, 304]]) {
+      lg('misu', [[0, '#e8d49a'], [1, '#cdb46c']]); rect(x0, 68, x1 - x0, 250, U('misu'));
+      for (let y = 72; y < 318; y += 5) line(x0, y, x1, y, '#a88a40', 1, 'opacity=".55"');
+      rect(x0, 68, x1 - x0, 10, '#5a2a6a'); rect(x0, 310, x1 - x0, 8, '#5a2a6a');
+      for (const t of [0.25, 0.75]) { const x = x0 + (x1 - x0) * t; line(x, 78, x, 330, '#c0303a', 2.4); o.push(`<path d="M${f(x - 5)},330 L${f(x + 5)},330 L${f(x + 3)},356 L${f(x - 3)},356 Z" fill="#c0303a"/>`); }
+    }
+  } else if (kind === 'river') {   /* the empty riverside land before the town */
+    sky('#9cc4e4', '#d6e6ee', '#efe8d6'); clouds(6, 40, 220, '#ffffff');
+    hills(300, 60, '#9aa8b0', 1); hills(330, 40, '#8a9a84', 3);
+    lg('land', [[0, '#b9b27a'], [1, '#8a8a52']]); path('M-10,345 L370,340 L370,640 L-10,640 Z', U('land'));
+    lg('riv', [[0, '#cfe4ef'], [1, '#6a9ec4']]); path('M170,345 C190,380 120,420 150,470 C190,540 60,580 40,640 L200,640 C200,590 300,540 250,470 C220,420 260,380 196,345 Z', U('riv'));
+    for (let i = 0; i < 6; i++) { const y = r(380, 620); line(r(80, 220), y, r(120, 260), y + 2, '#e8f4fa', 1.6, 'opacity=".8" stroke-linecap="round"'); }
+    for (let i = 0; i < 9; i++) { const x = r(0, 360), y = r(380, 630), w = r(8, 22); o.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="${f(w * 0.55)}" fill="#7a7062"/>`); }
+    grass(360, 640, 120, '#6a6a38'); grass(360, 640, 60, '#a8a060');
+  } else if (kind === 'hawking') {   /* open field for falconry: hills, forest edge, silver grass */
+    sky('#7fb4e2', '#bcd8ee', '#f2ecd8'); clouds(7, 30, 260, '#ffffff');
+    hills(330, 70, '#7c9a74', 2); for (let i = 0; i < 26; i++) { const x = i * 15 - 10, h = r(30, 60); o.push(`<path d="M${x},${f(352 - h * 0.2)} l12,-${f(h)} l12,${f(h)} Z" fill="${['#4a6a46', '#3e5c3c', '#58784e'][i % 3]}"/>`); }
+    lg('fld', [[0, '#a6b870'], [1, '#6e8c48']]); path('M-10,350 L370,350 L370,640 L-10,640 Z', U('fld'));
+    grass(360, 640, 160, '#d8d8c0', 34); grass(380, 640, 80, '#8aa060', 26);
+    for (let i = 0; i < 18; i++) { const x = r(0, 360), y = r(450, 640); o.push(`<path d="M${f(x)},${f(y)} q8,-50 30,-70" stroke="#f0ecdc" stroke-width="2" fill="none"/><ellipse cx="${f(x + 30)}" cy="${f(y - 74)}" rx="5" ry="14" fill="#f4efe0" transform="rotate(35 ${f(x + 30)} ${f(y - 74)})"/>`); }
+  } else if (kind === 'hall') {   /* audience hall: coffered ceiling, gold fusuma with a painted pine, raised dais */
+    rect(0, 0, 360, 640, '#3a2616');
+    for (let x = 0; x < 360; x += 40) for (let y = 0; y < 100; y += 34) { rect(x + 3, y + 3, 34, 28, '#5a3a20'); rect(x + 8, y + 8, 24, 18, '#c9a24a'); }
+    lg('gold', [[0, '#f2d27a'], [0.5, '#e2b450'], [1, '#c8962e']]); rect(0, 100, 360, 300, U('gold'));
+    for (let x = 0; x < 360; x += 90) { line(x, 100, x, 400, '#7a5a20', 3); o.push(`<circle cx="${x + 80}" cy="250" r="5" fill="#5a3a10"/>`); }
+    for (let i = 0; i < 40; i++) o.push(`<rect x="${f(r(0, 360))}" y="${f(r(100, 400))}" width="${f(r(6, 20))}" height="${f(r(6, 20))}" fill="#fff3b0" opacity="${r(0.15, 0.4).toFixed(2)}"/>`);
+    path('M60,400 C70,330 120,280 150,250 C190,210 230,200 260,160', 'none', 'stroke="#5a3a26" stroke-width="16" stroke-linecap="round"');
+    path('M150,250 C120,240 90,250 70,230', 'none', 'stroke="#5a3a26" stroke-width="9" stroke-linecap="round"');
+    for (const [x, y, w] of [[260, 150, 70], [210, 190, 60], [70, 222, 56], [140, 236, 52], [300, 200, 48], [110, 300, 44]]) o.push(`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${f(w * 0.34)}" fill="#2f6a3a"/><ellipse cx="${x}" cy="${y - 6}" rx="${f(w * 0.8)}" ry="${f(w * 0.2)}" fill="#4a8a4a"/>`);
+    clouds(5, 120, 380, '#fff2c0');
+    rect(0, 398, 360, 14, '#2a1a10'); tatami(412, '#d4c690', '#a89656', '#7a6a38');
+    path('M0,470 L360,470 L360,486 L0,486 Z', '#4a2a18');
+  } else if (kind === 'farm') {   /* vegetable fields with a thatched farmhouse */
+    sky('#8cc0e8', '#cfe4f0', '#f4eedc'); clouds(6, 30, 200, '#ffffff');
+    hills(280, 50, '#8aa888', 4);
+    path('M240,300 L330,300 L320,262 L250,262 Z', '#9a7a4a'); path('M236,266 L285,222 L334,266 Z', '#c8a860'); rect(256, 280, 18, 20, '#4a3424');
+    lg('soil', [[0, '#a88a5a'], [1, '#7a5a34']]); path('M-10,300 L370,300 L370,640 L-10,640 Z', U('soil'));
+    for (let i = -8; i <= 8; i++) { o.push(`<path d="M${180 + i * 14},300 L${180 + i * 70},640" stroke="#5a8a3a" stroke-width="${f(3 + Math.abs(i) * 0.4)}" opacity=".9"/>`); }
+    for (let i = 0; i < 90; i++) { const t = R(), y = 300 + t * t * 340, x = 180 + (r(-1, 1) * (14 + t * 56)) * 8, s = 3 + t * 14; o.push(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(s)}" ry="${f(s * 0.55)}" fill="${['#6aa04a', '#4e8a3a', '#82b85a'][i % 3]}"/>`); }
+    o.push('<path d="M60,330 l0,90" stroke="#6a4a2a" stroke-width="4"/><path d="M40,360 l40,0" stroke="#6a4a2a" stroke-width="4"/><circle cx="60" cy="340" r="11" fill="#e8dcc0"/><path d="M44,336 L60,322 L76,336 Z" fill="#c8a860"/>');
+  } else if (kind === 'workshop') {   /* carpenter's workshop: posts and beams, stacked lumber, tools, light through a window */
+    lg('wd', [[0, '#6a4a30'], [1, '#3e2a1a']]); rect(0, 0, 360, 640, U('wd'));
+    for (let x = 0; x < 360; x += 26) line(x, 0, x, 470, '#2e1e12', 2, 'opacity=".6"');
+    lg('win', [[0, '#fff4d0'], [1, '#f0d08a']]); rect(214, 90, 110, 120, U('win')); for (let x = 214; x <= 324; x += 22) line(x, 90, x, 210, '#5a3a22', 4); line(214, 150, 324, 150, '#5a3a22', 4);
+    o.push('<path d="M214,90 L324,90 L240,640 L40,640 Z" fill="#fff2c4" opacity=".16"/>');
+    rect(0, 40, 360, 26, '#2a1a10'); rect(40, 0, 26, 470, '#4a3020'); rect(296, 0, 26, 470, '#4a3020');
+    for (const [x, y] of [[90, 150], [130, 150], [168, 150]]) { path(`M${x},${y} l0,60`, 'none', 'stroke="#2a1a10" stroke-width="3"'); }
+    path('M86,206 l-10,40 l26,0 Z', '#9aa0a8'); rect(124, 210, 14, 34, '#8a6a3a'); rect(116, 204, 30, 10, '#4a4a52');
+    path('M156,214 l40,0 l0,8 l-40,22 Z', '#b0b4bc'); for (let x = 158; x < 194; x += 4) path(`M${x},222 l2,4 l2,-4 Z`, '#80848c');
+    for (let i = 0; i < 7; i++) { const y = 380 - i * 16; rect(20 + i * 6, y, 260 - i * 10, 14, ['#d8b07a', '#c89a62', '#e0bc88'][i % 3]); o.push(`<circle cx="${26 + i * 6}" cy="${y + 7}" r="5" fill="#a87a48"/>`); }
+    lg('fl', [[0, '#8a6a46'], [1, '#5a4028']]); path('M0,470 L360,470 L360,640 L0,640 Z', U('fl'));
+    for (let i = 0; i < 6; i++) line(0, 480 + i * 28, 360, 480 + i * 28, '#4a3020', 2, 'opacity=".5"');
+    for (let i = 0; i < 40; i++) o.push(`<circle cx="${f(r(60, 300))}" cy="${f(r(100, 600))}" r="${f(r(0.8, 2.2))}" fill="#fff0c0" opacity="${r(0.3, 0.8).toFixed(2)}"/>`);
+  } else if (kind === 'mansion') {   /* retainer's room: lit shoji, alcove with a scroll and flowers, low desk */
+    rect(0, 0, 360, 640, '#efe4cc');
+    rect(0, 0, 360, 36, '#5a3a24'); rect(0, 36, 360, 8, '#3a2416');
+    lg('shoji', [[0, '#fffaf0'], [1, '#f4e6c8']]); rect(0, 44, 200, 380, U('shoji'));
+    for (let x = 0; x <= 200; x += 25) line(x, 44, x, 424, '#7a5a3a', x % 100 ? 2 : 5);
+    for (let y = 44; y <= 424; y += 32) line(0, y, 200, y, '#7a5a3a', 2);
+    o.push('<path d="M0,60 L200,60 L240,640 L0,640 Z" fill="#fff6d8" opacity=".25"/>');
+    rect(212, 44, 148, 380, '#d8c8a0'); rect(212, 44, 8, 380, '#5a3a24'); rect(352, 44, 8, 380, '#5a3a24');
+    rect(258, 90, 56, 200, '#f6efdc', 'stroke="#8a6a4a" stroke-width="3"'); rect(258, 90, 56, 14, '#6a4a7a'); rect(258, 276, 56, 14, '#6a4a7a');
+    path('M276,130 c10,10 -6,30 8,44 c10,10 -8,26 4,40 c8,10 -4,24 4,36', 'none', 'stroke="#2a2a2a" stroke-width="5" stroke-linecap="round"');
+    rect(212, 400, 148, 24, '#6a4a2e'); path('M280,400 l-8,-40 l16,0 Z', '#7a8aa0'); for (const [x, y, c] of [[270, 352, '#e05a6a'], [288, 346, '#f0a0b0'], [280, 338, '#ffffff']]) o.push(`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`);
+    tatami(424, '#d8cc96', '#b0a060', '#8a7a46');
+    rect(40, 500, 200, 22, '#5a3a22'); rect(52, 522, 12, 50, '#4a2e1a'); rect(216, 522, 12, 50, '#4a2e1a');
+    rect(70, 486, 70, 14, '#f4ecd8', 'stroke="#a08a60" stroke-width="1.5"'); rect(150, 488, 60, 12, '#3a2a20'); for (let x = 154; x < 208; x += 6) o.push(`<circle cx="${x}" cy="494" r="2.2" fill="#c8a060"/>`);
+  }
+  const s = `<svg class="bgsvg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>${g.join('')}</defs>${o.join('')}</svg>`;
+  BG_CACHE[kind] = s; return s;
 }
 
 function beanSvg() {
@@ -4534,16 +4617,6 @@ function opPat(kind, c1, c2, extra = '') {
   return `<div class="patw"><div class="pat p-${kind}" style="--c1:${c1};--c2:${c2}"></div>${flw}${extra.includes('lace') ? '<div class="lace"></div>' : ''}</div>`;
 }
 function opFxEl(sc, html, ms) { const L = sc.querySelector('.fx') || sc; const d = document.createElement('div'); d.innerHTML = html; const n = d.firstElementChild; L.appendChild(n); setTimeout(() => n.remove(), ms); return n; }
-/* onomatopoeia / kinetic words */
-function opOno(sc, txt, x, y, rot, col) { opFxEl(sc, `<b class="ono" style="left:${x}%;top:${y}%;--r:${rot}deg;--oc:${col}">${txt}</b>`, 1400); }
-function opBubble(sc, txt, x, y) { opFxEl(sc, `<b class="bubble" style="left:${x}%;top:${y}%">${txt}</b>`, 2200); }
-const OP_MARK = {
-  spark: '<svg viewBox="-20 -20 40 40"><path d="M0,-18 C3,-5 5,-3 18,0 C5,3 3,5 0,18 C-3,5 -5,3 -18,0 C-5,-3 -3,-5 0,-18 Z" fill="#fff6c8" stroke="#eea828" stroke-width="2"/></svg>',
-  heart: '<svg viewBox="-20 -20 40 40"><path d="M0,14 C-16,2 -16,-12 -7,-13 C-3,-13 -1,-10 0,-8 C1,-10 3,-13 7,-13 C16,-12 16,2 0,14 Z" fill="#ff7a9a" stroke="#d0305a" stroke-width="2"/></svg>',
-  note: '<svg viewBox="-20 -20 40 40"><path d="M-4,10 a5,4 0 1 1 -1,-4 L-5,-14 L10,-17 L10,6 a5,4 0 1 1 -1,-4 L9,-10 L-3,-8 Z" fill="#5a8ad0" stroke="#fff" stroke-width="1.5"/></svg>',
-};
-function opMark(sc, k, x, y) { opFxEl(sc, `<i class="mk" style="left:${x}%;top:${y}%">${OP_MARK[k]}</i>`, 1600); }
-function opCoins(sc, n) { for (let i = 0; i < n; i++) opFxEl(sc, `<i class="coin" style="left:${10 + ((i * 37) % 70)}%;animation-delay:${i * 0.08}s"></i>`, 1700); }
 /* beat pulse on the current scene's pattern, with a light flash on downbeats */
 function opPulse(down) {
   const sc = [...$('op').querySelectorAll('.op-sc:not(.out)')].pop(); if (!sc) return;
@@ -4574,22 +4647,22 @@ function playOpening() {
   opM(5.9, () => { opClear(); opScene('op-title-sc op-sky', petalsHtml(20) + logoHtml()); if (!quiet()) sfx.taiko(); });
   opM(10.6, () => { opClear(); opScene('op-kv', `<div class="kvbg">${panoSvg()}</div>${petalsHtml(12)}<div class="kvlogo">${logoHtml()}</div><div class="kvh">${HK.map((k, i) => `<div class="tih h${i}">${heroPt(k, i === 3 ? 'normal' : 'happy')}</div>`).join('')}</div>`); });
   opM(16.5, () => { opClear(); opScene('op-town slow', `<div class="pano">${panoSvg()}</div>${petalsHtml(8)}<div class="op-cap">荒れ地から始まる、恋と普請の物語</div>`); if (!quiet()) sfx.wind(); });
-  /* verse: 戦の世は遠く… 川のほとり… / 逃げた鷹が結んだ… 殿のひと言で… */
-  opM(23.3, () => { opClear(); opScene('op-me', `<div class="pano">${panoSvg()}</div><div class="mp">${pt(NPC.me.sp, 'normal')}</div><div class="tag">主人公・若き領主</div>`); });
+  /* verse: each line staged in its own place — 戦の世は遠く (the emperor at court) / 川のほとり 何もない場所で (the empty riverside) /
+     逃げた鷹が結んだ 不思議なご縁 (the falconry field) / 殿のひと言で 始まる普請 (the audience hall) */
+  const stage = (bg, inner, cls = '') => opScene('op-stage ' + cls, `<div class="sbg">${bgSvg(bg)}</div>${inner}`);
+  const who = (n) => `<div class="tag">${n}</div>`;
+  opM(23.3, () => { opClear(); stage('gosho', `<div class="sp c">${pt(NPC.mikado.sp, 'normal')}</div>${who('帝')}`); });
+  opM(26.1, () => { opClear(); stage('river', `<div class="sp c">${pt(NPC.me.sp, 'normal')}</div>${who('主人公・若き領主')}`); });
   opM(29.3, () => {
     opClear();
-    const sc = opScene('op-trio', `<div class="kite">${kiteSvg}</div><div class="row"><div class="tp">${pt(NPC.lord.sp, 'normal')}<span>殿・青葉守</span></div><div class="tp big">${pt(NPC.me.sp, 'normal')}<span>主人公・若き領主</span></div>
-      <div class="tp">${pt(NPC.mikado.sp, 'normal')}<span>帝</span></div></div>${OP.mus ? '' : '<div class="op-cap">ひょんなことから、領地を賜った一人の侍</div>'}`);
-    sfx.kite(0.1, 0.08); if (!quiet()) sfx.koto(5);
-    opM(32.5, () => sc.classList.add('lord'));
+    stage('hawking', `<div class="kite">${kiteSvg}</div><div class="sp l">${pt(NPC.me.sp, 'normal')}</div><div class="sp r">${pt(NPC.lord.sp, 'normal')}</div>${OP.mus ? '' : '<div class="op-cap">ひょんなことから、領地を賜った一人の侍</div>'}`, 'duo');
+    sfx.kite(0.1, 0.08);
   });
-  /* 鍬の音 槌の音… 昨日より少し町らしくなる / 笑い声が一つ増えるたび 胸の灯りも… */
-  opM(35.4, () => {
-    opClear();
-    const sc = opScene('op-allies', `<div class="row">${[['saeki', 'happy', '家老・佐伯'], ['gen', 'normal', '棟梁・源兵衛'], ['shino', 'happy', '村年寄・しの']].map(([id, e, n], i) => `<div class="al a${i}">${pt(NPC[id].sp, e)}<span>${n}</span></div>`).join('')}</div>${OP.mus ? '' : '<div class="op-cap">領主を支える、頼もしい人々</div>'}`);
-    if (!quiet()) sfx.koto(3); else sfx.done();
-    opM(35.65, () => opOno(sc, 'トン！', 16, 30, -10, '#7a5230')); opM(36.55, () => opOno(sc, 'カン！', 60, 24, 10, '#7a5230'));
-  });
+  opM(32.45, () => { opClear(); stage('hall', `<div class="sp c big">${pt(NPC.lord.sp, 'normal')}</div><div class="sp fr">${pt(NPC.me.sp, 'normal')}</div>${who('殿・青葉守')}`, 'hall'); });
+  /* 鍬の音 (しの in her fields) / 槌の音 (源兵衛 in his workshop) / 昨日より少し町らしくなる (佐伯 in his room) */
+  opM(35.4, () => { opClear(); stage('farm', `<div class="sp c">${pt(NPC.shino.sp, 'happy')}</div>${who('村年寄・しの')}`); if (!quiet()) sfx.koto(3); });
+  opM(36.5, () => { opClear(); stage('workshop', `<div class="sp c">${pt(NPC.gen.sp, 'normal')}</div>${who('棟梁・源兵衛')}`); });
+  opM(37.65, () => { opClear(); stage('mansion', `<div class="sp c">${pt(NPC.saeki.sp, 'happy')}</div>${who('家老・佐伯')}`); });
   opM(40.2, () => {
     opClear();
     const card = (c) => `<div class="mc r${c.r}"><div class="mp">${pt(c.sp, 'normal', { vb: VB_BUST })}</div><b>${c.name.split(' ').pop()}</b><i>${stars(c.r)}</i></div>`;
@@ -4605,24 +4678,17 @@ function playOpening() {
     opClear();
     const sc = opScene('op-hero op-mini mi-yuki', `${opPat('argyle', '#d9e6f7', '#c2d5f0', 'flw')}<div class="op-pt">${heroPt('yukino', 'normal')}</div>${cap('yukino', 0)}<div class="fx"></div>
       <div class="cut" style="--hc:#3a5a8a;--hb:#d8e4f4" hidden></div>`);
-    opM(47.25, () => opOno(sc, 'パチ', 16, 62, -12, '#3a5a8a'));
-    opM(47.8, () => opOno(sc, 'パチッ', 30, 70, 8, '#3a5a8a'));
-    opM(48.3, () => opCoins(sc, 6));
-    opM(48.45, () => { const c = sc.querySelector('.cut'); c.innerHTML = heroPt('yukino', 'normal', { vb: VB_FACE }) + '<i class="glint"></i>'; c.hidden = false; opMark(sc, 'spark', 26, 66); sfx.card(); });
+    opM(48.45, () => { const c = sc.querySelector('.cut'); c.innerHTML = heroPt('yukino', 'normal', { vb: VB_FACE }) + '<i class="glint"></i>'; c.hidden = false; });
     opM(49.35, () => swap(sc, '.op-pt', heroPt('yukino', 'happy')));
   });
   opM(49.9, () => {
     opClear();
     const sc = opScene('op-hero op-mini mi-chizu', `${opPat('gingham', '#ffe6ee', '#f7bfd1', 'lace')}<div class="op-pt lft">${heroPt('chizuru', 'happy')}</div>${cap('chizuru', 1)}<div class="fx"><div class="steam"><i></i><i></i><i></i></div></div>`);
-    opM(50.35, () => opOno(sc, 'ほっ♪', 58, 58, 6, '#9a4a7a'));
-    opM(50.9, () => { swap(sc, '.op-pt', heroPt('chizuru', 'blush')); opMark(sc, 'heart', 70, 30); });
+    opM(50.9, () => { swap(sc, '.op-pt', heroPt('chizuru', 'blush')); });
   });
   opM(51.6, () => {
     opClear();
     const sc = opScene('op-hero op-mini mi-koha', `${opPat('sun', '#bfe2ff', '#e8f6ff')}<div class="roofs">${panoSvg()}</div><div class="op-pt wave">${heroPt('koharu', 'happy')}</div>${cap('koharu', 0)}<div class="fx"></div>`);
-    opM(52.1, () => opBubble(sc, 'おーい！', 12, 40));
-    opM(53.75, () => { swap(sc, '.op-pt', heroPt('koharu', 'happy')); opMark(sc, 'spark', 70, 22); opMark(sc, 'note', 22, 30); });
-    opM(54.6, () => opOno(sc, 'ブンブン', 66, 52, -8, '#e0603a'));
   });
   opM(55.4, () => {
     opClear();
@@ -4634,10 +4700,10 @@ function playOpening() {
   /* 咲け 四つの花: one beat per heroine face, then all four bloom together */
   const BLOOM = [['koharu', 'sun', '#ffe2c8', '#ffd0a6'], ['yukino', 'argyle', '#d9e6f7', '#c2d5f0'], ['chizuru', 'gingham', '#ffe6ee', '#f7bfd1'], ['kaede', 'dots', '#e6e6f4', '#c8c8e4']];
   BLOOM.forEach(([k, p, a, b], i) => opM(59.9 + i * OP_BEAT.p * 1.0, () => {
-    opCut(); opScene('op-flash1 hard', `${opPat(p, a, b, 'flw')}<div class="bigface">${heroPt(k, 'happy', { vb: VB_FACE })}</div>`); sfx.card();
+    opCut(); opScene('op-flash1 hard', `${opPat(p, a, b, 'flw')}<div class="bigface">${heroPt(k, 'happy', { vb: VB_FACE })}</div>`);
   }));
   /* chorus: 咲け四つの花 / 築く町は恋の城 / あなたの夢に投資するから / ねえ一緒に見よう この景色を */
-  opM(59.9 + 4 * OP_BEAT.p, () => { opCut(); opScene('op-bloom hard', `${petalsHtml(30)}<div class="burst"></div><div class="row">${['chizuru', 'yukino', 'koharu', 'kaede'].map((k, i) => `<div class="bh b${i}" style="--hc:${HEROINES[k].col}">${heroPt(k, 'happy')}</div>`).join('')}</div>`); sfx.rare(); });
+  opM(59.9 + 4 * OP_BEAT.p, () => { opCut(); opScene('op-bloom hard', `${petalsHtml(30)}<div class="burst"></div><div class="row">${['chizuru', 'yukino', 'koharu', 'kaede'].map((k, i) => `<div class="bh b${i}" style="--hc:${HEROINES[k].col}">${heroPt(k, 'happy')}</div>`).join('')}</div>`); if (!quiet()) sfx.rare(); });
   opM(63.8, () => { opClear(); opScene('op-final op-castle', `<div class="pano">${panoSvg()}</div>${petalsHtml(12)}${logoHtml()}`); if (!quiet()) sfx.taiko(); });
   opM(65.8, () => { opClear(); const H = HEROINES.yukino; opScene('op-hero op-solo', `<div class="band" style="--hc:${H.col};--hb:${H.bg}"></div><div class="op-pt">${heroPt('yukino', 'blush')}</div><div class="hearts">${'<i></i>'.repeat(7)}</div>`); sfx.heart(); });
   opM(69.8, () => { opClear(); opScene('op-town wide', `<div class="pano">${panoSvg()}</div>${petalsHtml(14)}`); });
