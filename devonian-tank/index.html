@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>デボン紀すいそう</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="デボン紀の生き物を育てて増やす、のんびり水槽ゲーム">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>デボン紀すいそう</h1>
+    <div class="wallet" aria-live="polite">
+      <svg class="ci big" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#f0c75e" stroke="#9a6d12" stroke-width="1.6"/><path d="M10 10m-1 0a1 1 0 1 1 2 0a3 3 0 1 1-6 0a5 5 0 1 1 10 0" fill="none" stroke="#9a6d12" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <b id="coins">0</b><small id="rate">+0/分</small>
+    </div>
+    <button id="btn-settings" class="icon-btn" aria-label="せってい">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <main class="main">
+    <section class="tankcol">
+      <div class="tank" id="tank">
+        <canvas id="cv" aria-label="デボン紀の水槽"></canvas>
+        <div class="hud">
+          <div class="chip"><span>水質</span><i class="meter"><b id="water-bar"></b></i><em id="water-label">きれい</em></div>
+          <div class="chip"><span>いきもの</span><em id="pop">0 / 5</em></div>
+          <div class="chip" id="feeder-chip" hidden><span>自動えさ</span><em id="feeder-t"></em></div>
+        </div>
+        <div class="toasts" id="toasts" aria-live="polite"></div>
+        <div class="info" id="info" hidden></div>
+        <div class="modal" id="modal" hidden></div>
+      </div>
+
+      <div class="tools" role="toolbar" aria-label="お世話の道具">
+        <button data-mode="look" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>みる</button>
+        <button data-mode="plankton" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="9" r="2.4" fill="currentColor"/><circle cx="15" cy="7" r="2" fill="currentColor"/><circle cx="12" cy="14" r="2.6" fill="currentColor"/><circle cx="18" cy="15" r="1.8" fill="currentColor"/><circle cx="7" cy="18" r="1.6" fill="currentColor"/></svg><span class="lbl-l">プランクトン</span><span class="lbl-s">えさ</span></button>
+        <button data-mode="shrimp" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a7 7 0 1 0-1 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="19" cy="8" r="2" fill="currentColor"/></svg>小エビ<small>3</small></button>
+        <button data-mode="clean" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 6h-6Z" fill="currentColor"/><path d="M12 9v9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 21h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>そうじ</button>
+        <button id="btn-water" class="action">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z" fill="currentColor"/></svg>水かえ<small></small></button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </section>
+
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="shop" aria-selected="true">ショップ</button>
+        <button role="tab" data-tab="up" aria-selected="false">強化</button>
+        <button role="tab" data-tab="book" aria-selected="false">図鑑</button>
+        <button role="tab" data-tab="list" aria-selected="false">いきもの</button>
+      </nav>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
