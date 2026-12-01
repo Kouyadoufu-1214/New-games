@@ -1942,6 +1942,7 @@ function newCitizen(home) {
   return c;
 }
 function newGame() {
+  STROLL.clear();
   TER = makeMap();
   S = { v: 1, t: 4.95, money: 150, chapter: 0, b: [], c: [], nid: 1, castle: 0, happy: 55, stats: { today: { made: {}, used: {} }, yday: { made: {}, used: {} }, tiles: 0 },
     seen: {}, arrivals: [], sold: 0, koi: koiDefault(), land: 0 };
@@ -1973,6 +1974,7 @@ function serialize() {
 }
 function save() { if (!S) return; store.set(SAVE_KEY, serialize()); }
 function load() {
+  STROLL.clear();
   const d = store.get(SAVE_KEY, null);
   if (!d || !d.ter || d.ter.length !== N || !Array.isArray(d.b)) return false;
   TER = d.ter.split('');
@@ -2424,7 +2426,7 @@ function tick(dtH) {
   for (let hh = Math.floor(t0) + 1; hh <= Math.floor(S.t); hh++) onHour(hh);
   if (Math.floor(S.t * 4) > Math.floor(t0 * 4) && isWork()) dispatch();
   while (S.arrivals.length && S.arrivals[0] <= S.t) { S.arrivals.shift(); spawnArrival(); }
-  moveAgents(dtH);
+  moveAgents(dtH); strollTick(dtH);
   produce(dtH);
   buildWork(dtH);
 }
@@ -2932,6 +2934,78 @@ const PAL3 = {
   stone: '#aaa498', stoneD: '#8a857a', red: '#c0432f', indigo: '#2f4f6f', dirt: '#bea87e', yard: '#d8c8a0', black: '#2d2d32', gold: '#e8b830', timber: '#dcc7a2',
 };
 const GRASS3 = ['#98b466', '#7c9e52', '#b4a65f', '#e8ebee'];
+/* ======================= townsfolk look & named characters strolling in town ======================= */
+/* body colour by role (instruction sheet palette) — the face is the character's portrait, the body tells their trade */
+const ROLE_COL = { carp: '#d9822b', clerk: '#3a6ea8', tea: '#8a4a8a', ninja: '#2a3358', farm: '#5f8a3a', merch: '#b8862a', craft: '#7a5230', samurai: '#5a6a7e', villain: '#1e1a1e', town: '#8d6646' };
+const ROLE_OBI = { villain: '#a3242c' };
+const JOB_ROLE = { office: 'carp', warehouse: 'craft', paddy: 'farm', fishery: 'farm', market: 'merch', tonya: 'merch', bath: 'tea', shrine: 'tea', temple: 'tea' };
+function citRole(c) {
+  if (c.task && c.task.type === 'build') return 'carp';
+  if (c.st === 'arrive' || !c.job) return 'town';
+  const b = B(c.job); return (b && JOB_ROLE[b.k]) || 'craft';
+}
+/* anonymous townsfolk borrow the recruitable characters' portraits, picked by trade and a stable hash of their id */
+const FACE_POOL = {};
+function citFace(c, role) {
+  const t = role === 'merch' || role === 'tea' || role === 'town' ? (c.id % 3 ? 'machi' : 'bushi') : 'shoku';
+  const L = FACE_POOL[t] || (FACE_POOL[t] = CHARS.filter((x) => x.t === t && NPC_IMG[x.id]).map((x) => x.id));
+  return L.length ? L[(Math.imul(c.id + 11, 2654435761) >>> 0) % L.length] : null;
+}
+const NAMED = [
+  { key: 'koharu', name: '小春', role: 'carp', homes: ['office'], like: ['office', 'sawmill', 'house'], ok: () => S.koi.met.koharu },
+  { key: 'yukino', name: '雪乃', role: 'clerk', homes: ['tonya', 'warehouse'], like: ['tonya', 'market', 'warehouse'], ok: () => S.koi.met.yukino },
+  { key: 'chizuru', name: '千鶴', role: 'tea', homes: ['market', 'house'], like: ['market', 'bath', 'house'], ok: () => S.koi.met.chizuru },
+  { key: 'kaede', name: '楓', role: 'ninja', homes: ['house'], like: ['warehouse', 'shrine', 'house'], ok: () => S.koi.met.kaede, hours: [15.5, 19.5] },
+  { key: 'saeki', name: '佐伯', role: 'clerk', homes: ['warehouse', 'house'], like: ['warehouse', 'tonya', 'office'], ok: () => true },
+  { key: 'gen', name: '源兵衛', role: 'carp', homes: ['office'], like: ['office', 'sawmill', 'house'], ok: () => true },
+  { key: 'shino', name: 'しの', role: 'farm', homes: ['house'], like: ['paddy', 'house', 'market'], ok: () => true },
+];
+const STROLL = new Map();
+function pickStrollB(kinds, not) {
+  const ok = (b) => b.done && b !== not && b._ent && b._ent.length && b.k !== 'castle';
+  let L = kinds ? S.b.filter((b) => ok(b) && kinds.includes(b.k)) : [];
+  if (!L.length) L = S.b.filter(ok);
+  return L.length ? L[Math.floor(Math.random() * L.length)] : null;
+}
+function strollStep(w, dtH) {
+  let d = WALK * 0.7 * dtH;
+  while (d > 0 && w.pi < w.path.length) {
+    const [tx, ty] = w.path[w.pi], dx = tx - w.x, dy = ty - w.y, l = Math.hypot(dx, dy);
+    if (l <= d) { w.x = tx; w.y = ty; d -= l; w.pi++; } else { w.x += dx / l * d; w.y += dy / l * d; d = 0; }
+  }
+  return w.pi >= w.path.length;
+}
+function strollTick(dtH) {
+  if (!S || !S.koi || !S.koi.pro) { STROLL.clear(); return; }
+  const h = hourOf();
+  for (const n of NAMED) {
+    let w = STROLL.get(n.key);
+    const [h0, h1] = n.hours || [7, 17.5], out = !!n.ok() && h >= h0 && h < h1;
+    if (!w) {
+      if (!out) continue;
+      const home = pickStrollB(n.homes); if (!home) continue;
+      const [x, y] = tilePt(home._ent[0]);
+      w = { key: n.key, x, y, path: null, pi: 0, at: home.id, home: home.id, wait: 0.3 + Math.random() * 1.2, hd: 0 }; STROLL.set(n.key, w);
+    }
+    if (w.path) { if (strollStep(w, dtH)) { w.path = null; w.wait = 0.5 + Math.random() * 0.9; if (w.leaving) STROLL.delete(n.key); } continue; }
+    if ((w.wait -= dtH) > 0) continue;
+    const from = B(w.at); if (!from) { STROLL.delete(n.key); continue; }
+    const dst = out ? pickStrollB(Math.random() < 0.65 ? n.like : null, from) : B(w.home);
+    const p = dst ? pathBetween(from, dst) : null;
+    if (!p || p.length < 3) { if (!out) STROLL.delete(n.key); else w.wait = 0.6; continue; }
+    p.pop();   /* stop at the doorway, not inside */
+    w.path = p; w.pi = 0; w.at = dst.id; w.leaving = !out;
+  }
+}
+/* everyone the 3D view may draw this frame: commuting townsfolk, strolling named characters, and a villain at the gate */
+function townWalkers() {
+  const out = [];
+  for (const c of S.c) if (c.path) { const role = citRole(c); out.push({ id: c.id, x: c.x, y: c.y, wp: c.path[c.pi], role, face: citFace(c, role), carry: c.carry ? GOODS[c.carry.g].col : null }); }
+  for (const [k, w] of STROLL) { const n = NAMED.find((m) => m.key === k); out.push({ id: 1e6 + k.length * 97 + k.charCodeAt(0), x: w.x, y: w.y, wp: w.path ? w.path[w.pi] : null, hd: w.hd, role: n.role, face: k, main: true, name: n.name }); }
+  const ev = S.koi && S.koi.ev, foe = ev && EVDEF[ev.k] && EVDEF[ev.k].foe;
+  if (foe && NPC_IMG[foe]) out.push({ id: 2e6, x: 1.15, y: 20.5, wp: null, hd: Math.PI / 2, role: 'villain', face: foe, main: foe === 'genba', name: foe === 'genba' ? '黒鉄玄蕃' : '' });
+  return out;
+}
 function make3D() {
   const T = window.THREE;
   if (!T) return null;
@@ -2962,7 +3036,7 @@ function make3D() {
   const shade = (c, k = 0.72) => '#' + new T.Color(c).multiplyScalar(k).getHexString();
   const G = {
     box: new T.BoxGeometry(1, 1, 1), cyl: new T.CylinderGeometry(0.5, 0.5, 1, 10), cone: new T.ConeGeometry(0.5, 1, 8), sph: new T.SphereGeometry(0.5, 12, 8),
-    hemi: new T.SphereGeometry(0.5, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), dodec: new T.DodecahedronGeometry(0.5, 0),
+    hemi: new T.SphereGeometry(0.5, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), dodec: new T.DodecahedronGeometry(0.5, 0), disc: new T.CircleGeometry(0.5, 16).rotateX(-Math.PI / 2),
   };
   const frCache = new Map();
   function frustumG(hb, ht) {
@@ -3019,14 +3093,17 @@ function make3D() {
     }
   }
   const vMat = TM({ vertexColors: true });
+  const edgeMat = new T.LineBasicMaterial({ color: 0x2b2622, transparent: true, opacity: 0.42 });
   const landMat = TM({ vertexColors: true, side: T.DoubleSide });
   const winMat = TM({ color: 0x2a1c10, emissive: 0xffb257, emissiveIntensity: 0 });
   const canvasTex = (w, h, fn, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; };
   const waterTex = canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = '#6f94b6'; g.fillRect(0, 0, w, h);
+    const hb = g.createLinearGradient(0, 70, 0, 110); hb.addColorStop(0, 'rgba(255,255,255,0)'); hb.addColorStop(0.5, 'rgba(255,255,255,.2)'); hb.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hb; g.fillRect(0, 70, w, 40);
     g.strokeStyle = 'rgba(210,228,240,.55)'; g.lineWidth = 3;
     for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = 22 + k * 42 + Math.sin((x / w) * Math.PI * 4 + k) * 6; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
   }, true);
+  waterTex.repeat.set(0.5, 0.5);
   const waterMat = TM({ map: waterTex, transparent: true, opacity: 0.94 });
   const paddyMats = [['#8fb8b0', '#9fd06a'], ['#6c9c42', '#86b856'], ['#d2ae48', '#e6c862'], ['#a99a7a', '#8a7c60']].map(([a, b]) => {
     const t = canvasTex(64, 64, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let i = 0; i < 4; i++) g.fillRect(0, i * 16 + 4, w, 7); }, true);
@@ -3257,13 +3334,55 @@ function make3D() {
     if (Math.abs(ax) > Math.abs(az)) return ax > 0 ? Math.PI / 2 : -Math.PI / 2;
     return az >= 0 ? 0 : Math.PI;
   }
+  /* ---- small props per building (at most two each, shared shapes, browns only) and a standing name sign ---- */
+  const DECOR = {
+    house: [['barrel', 0.37, 0.37]],
+    machiya: [['noren', 0.72, 0.27, PAL3.indigo], ['barrel', -0.37, 0.38]],
+    warehouse: [['bales', 0.35, 0.38], ['crate', -0.36, 0.38]],
+    office: [['crate', -0.36, 0.38], ['sign']],
+    sawmill: [['crate', 0.37, 0.4]],
+    market: [['sign']],
+    tonya: [['sign'], ['crate', 0.37, 0.38]],
+    brewery: [['noren', 0.46, 0.3, PAL3.kawaraD], ['sign']],
+    bath: [['sign']],
+    kiln: [['sign']],
+    shrine: [['sign']],
+    temple: [['sign']],
+  };
+  const signMats = new Map();
+  function signMat(k) {
+    let m = signMats.get(k); if (m) return m;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 72; const g = c.getContext('2d');
+    g.fillStyle = '#f6f0e2'; g.fillRect(0, 0, 128, 72); g.strokeStyle = PAL3.wood; g.lineWidth = 8; g.strokeRect(4, 4, 120, 64);
+    const name = DEF[k].name, fs = name.length > 3 ? 26 : 34; g.font = `800 ${fs}px "Shippori Mincho B1","Hiragino Mincho ProN",serif`;
+    g.fillStyle = '#2b2622'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, 64, 38);
+    const t = new T.CanvasTexture(c); t.anisotropy = 4; m = TM({ map: t }); signMats.set(k, m); return m;
+  }
+  const signGeo = new T.PlaneGeometry(0.3, 0.17), signBackMat = TM({ color: PAL3.woodM });
+  function decorate(mg, b, Wd, Dd, extra) {
+    for (const [kind, a, bb, col] of DECOR[b.k] || []) {
+      if (kind === 'barrel') { const x = a * Wd, z = bb * Dd; mg.cyl(x, 0.03, z, 0.075, 0.15, '#9a7044').cyl(x, 0.1, z, 0.078, 0.022, PAL3.wood); }
+      else if (kind === 'crate') { const x = a * Wd, z = bb * Dd; mg.box(x, 0.03, z, 0.15, 0.13, 0.15, PAL3.woodM).box(x + 0.05, 0.03, z + 0.08, 0.1, 0.09, 0.1, PAL3.woodL); }
+      else if (kind === 'bales') { const x = a * Wd, z = bb * Dd; mg.cylX(x, 0.09, z, 0.06, 0.2, PAL3.straw).cylX(x, 0.09, z - 0.13, 0.06, 0.2, PAL3.straw).cylX(x, 0.19, z - 0.065, 0.06, 0.2, shade(PAL3.straw, 0.9)); }
+      else if (kind === 'noren') { for (const s of [-1, 1]) mg.box(s * 0.085, bb, a + 0.025, 0.15, 0.15, 0.012, col); mg.box(0, bb + 0.15, a + 0.025, 0.36, 0.018, 0.02, PAL3.wood); }
+      else if (kind === 'sign' && Wd >= 2) {
+        const x = -Wd * 0.4, z = Dd * 0.41;
+        mg.box(x - 0.11, 0.03, z, 0.03, 0.34, 0.03, PAL3.wood).box(x + 0.11, 0.03, z, 0.03, 0.34, 0.03, PAL3.wood);
+        const p = new T.Mesh(signGeo, signMat(b.k)); p.position.set(x, 0.27, z + 0.02); p.castShadow = true; extra.push(p);
+        const back = new T.Mesh(signGeo, signBackMat); back.position.set(x, 0.27, z + 0.012); back.rotation.y = Math.PI; extra.push(back);
+      }
+    }
+  }
   function buildGroup(b) {
     const mg = new MG(), wg = new MG();
     const info = b.k === 'castle' ? castle(mg, wg, b) : !b.done ? site(mg, b) : R[b.k](mg, wg, b.w, b.h, b);
+    const extraDecor = []; if (b.done && b.k !== 'castle') decorate(mg, b, b.w, b.h, extraDecor);
     const grp = new T.Group();
     const mesh = new T.Mesh(mg.build(), vMat); mesh.castShadow = true; mesh.receiveShadow = true; grp.add(mesh);
+    if ((b.done || b.k === 'castle') && b.k !== 'paddy' && perf.level < 2) grp.add(new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 35), edgeMat));   /* ink outline: colour and shape, no texture */
     if (wg.parts.length) grp.add(new T.Mesh(wg.build(), winMat));
     if (info.extra) for (const e of info.extra) grp.add(e);
+    for (const e of extraDecor) grp.add(e);
     grp.position.set(b.x + b.w / 2, b.k === 'castle' ? HILL : 0, b.y + b.h / 2);
     grp.rotation.y = faceAngle(b);
     grp.userData = { top: info.top, smoke: info.smoke || null, bid: b.id };
@@ -3309,7 +3428,7 @@ function make3D() {
         wuv.push(x, y, x, y + 1, x + 1, y + 1, x, y, x + 1, y + 1, x + 1, y);
         continue;
       }
-      tmpC.set(base[t] || base['.']); tmpC.offsetHSL(0, 0, (hh(x, y) - 0.5) * 0.03); if (landLocked(x, y)) tmpC.lerp(LOCKC, 0.55);
+      tmpC.set(base[t] || base['.']); tmpC.multiplyScalar(1 + (hh(x, y) - 0.5) * 0.1); if (landLocked(x, y)) tmpC.lerp(LOCKC, 0.55);
       quad(x, y, x + 1, y + 1, 0, tmpC.clone());
       if (isW(x, y - 1)) wall(x, y, x + 1, y, 0, -0.16, bank);
       if (isW(x, y + 1)) wall(x, y + 1, x + 1, y + 1, 0, -0.16, bank);
@@ -3321,22 +3440,96 @@ function make3D() {
     const wg2 = new T.BufferGeometry(); wg2.setAttribute('position', new T.Float32BufferAttribute(wpos, 3)); wg2.setAttribute('uv', new T.Float32BufferAttribute(wuv, 2)); wg2.computeVertexNormals();
     const water = new T.Mesh(wg2, waterMat); water.receiveShadow = true; terr.add(water);
     const slab = new MG(); slab.box(W / 2, -1.25, H / 2, W + 0.8, 1.1, H + 0.8, '#5c4631'); slab.box(W / 2, -0.17, H / 2, W + 0.2, 0.02, H + 0.2, '#7d6141');
-    slab.frustum(CASTLE.x + 2, 0, CASTLE.y + 2, 1.98, 1.78, HILL, se === 3 ? '#e2e5e7' : shade(GRASS3[se], 0.92));
+    slab.frustum(CASTLE.x + 2, 0, CASTLE.y + 2, 1.94, 1.74, HILL, se === 3 ? '#e2e5e7' : shade(GRASS3[se], 0.92));
     const sm = new T.Mesh(slab.build(), vMat); sm.receiveShadow = true; sm.castShadow = true; terr.add(sm);
+    /* castle hill: four courses of grey stones, each course set back a little and its joints offset from the one below */
+    const wallSt = [], HC = 4, hcH = HILL / HC, hcx = CASTLE.x + 2, hcz = CASTLE.y + 2;
+    for (let c = 0; c < HC; c++) {
+      const hs = 1.99 - 0.2 * (c + 0.5) / HC, L = hs * 2, n = Math.max(3, Math.round(L / 0.46)), sl = L / n, yy = c * hcH;
+      for (let side = 0; side < 4; side++) {
+        const segs = [];
+        if (c % 2 === 0) for (let j = 0; j < n; j++) segs.push([-hs + (j + 0.5) * sl, sl - 0.025]);
+        else { segs.push([-hs + sl / 4, sl / 2 - 0.025], [hs - sl / 4, sl / 2 - 0.025]); for (let j = 0; j < n - 1; j++) segs.push([-hs + (j + 1) * sl, sl - 0.025]); }
+        for (const [o, len] of segs) {
+          const nx = [0, 1, 0, -1][side], nz = [-1, 0, 1, 0][side], along = side % 2 === 0;
+          wallSt.push([hcx + (along ? o : nx * (hs - 0.09)), yy, hcz + (along ? nz * (hs - 0.09) : o), along ? len : 0.2, along ? 0.2 : len, hh(c * 7 + side, Math.round(o * 10), 3)]);
+        }
+      }
+    }
+    const wallM = new T.InstancedMesh(G.box, TM({ color: 0xffffff }), wallSt.length);
+    wallSt.forEach(([x, y, z, sx, sz, r], k) => { wallM.setMatrixAt(k, mtx(x, y + hcH / 2, z, sx, hcH - 0.018, sz)); wallM.setColorAt(k, tmpC.set(r < 0.45 ? PAL3.stone : PAL3.stoneD).multiplyScalar(0.9 + r * 0.18)); });
+    wallM.castShadow = true; wallM.receiveShadow = true; if (wallM.instanceColor) wallM.instanceColor.needsUpdate = true; terr.add(wallM);
     // roads & bridges
     const rd = [], br = [];
     for (let i = 0; i < N; i++) if (road[i]) (TER[i] === 'w' ? br : rd).push(i);
     const roadMesh = new T.InstancedMesh(G.box, TM({ color: se === 3 ? 0xcbbba0 : 0xb39770 }), Math.max(1, rd.length));
     rd.forEach((i, k) => roadMesh.setMatrixAt(k, mtx(i % W + 0.5, 0.012, ((i / W) | 0) + 0.5, 1, 0.024, 1)));
     roadMesh.count = rd.length; roadMesh.receiveShadow = true; terr.add(roadMesh);
-    const bridgeMat = TM({ color: 0x8b6238 });
-    const brMesh = new T.InstancedMesh(G.box, bridgeMat, Math.max(1, br.length * 3)); let bk = 0;
-    for (const i of br) {
-      const x = i % W, y = (i / W) | 0, ns = (inb(x, y - 1) && road[idx(x, y - 1)]) || (inb(x, y + 1) && road[idx(x, y + 1)]);
-      brMesh.setMatrixAt(bk++, mtx(x + 0.5, 0.03, y + 0.5, ns ? 0.8 : 1, 0.06, ns ? 1 : 0.8));
-      for (const s of [-1, 1]) brMesh.setMatrixAt(bk++, ns ? mtx(x + 0.5 + s * 0.4, 0.14, y + 0.5, 0.05, 0.12, 1) : mtx(x + 0.5, 0.14, y + 0.5 + s * 0.4, 1, 0.12, 0.05));
+    /* roads: a thin stone kerb along every side that does not continue, and a stone square where three or more roads meet */
+    const stoneCol = se === 3 ? '#d6d4ce' : PAL3.stone, isRoad = (x, y) => inb(x, y) && road[idx(x, y)];
+    const kerb = [], cross = [];
+    for (const i of rd) {
+      const x = i % W, y = (i / W) | 0, nb = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => isRoad(x + dx, y + dy));
+      nb.forEach((on, d) => { if (!on) kerb.push([x, y, d]); });
+      if (nb.filter(Boolean).length >= 3) cross.push(i);
     }
-    brMesh.count = bk; brMesh.castShadow = true; terr.add(brMesh);
+    const kerbM = new T.InstancedMesh(G.box, TM({ color: 0xffffff }), Math.max(1, kerb.length + cross.length));
+    kerb.forEach(([x, y, d], k) => {
+      const ns = d % 2 === 0, cx = x + 0.5 + (d === 1 ? 0.46 : d === 3 ? -0.46 : 0), cz = y + 0.5 + (d === 2 ? 0.46 : d === 0 ? -0.46 : 0);
+      kerbM.setMatrixAt(k, mtx(cx, 0.017, cz, ns ? 1 : 0.075, 0.034, ns ? 0.075 : 1)); kerbM.setColorAt(k, tmpC.set(stoneCol).multiplyScalar(0.94 + hh(x, y, d) * 0.12));
+    });
+    cross.forEach((i, k) => { kerbM.setMatrixAt(kerb.length + k, mtx(i % W + 0.5, 0.015, ((i / W) | 0) + 0.5, 0.58, 0.03, 0.58, Math.PI / 4)); kerbM.setColorAt(kerb.length + k, tmpC.set(stoneCol)); });
+    kerbM.count = kerb.length + cross.length; kerbM.receiveShadow = true; if (kerbM.instanceColor) kerbM.instanceColor.needsUpdate = true; terr.add(kerbM);
+    /* river banks: two courses of small grey stones, the upper one offset by half a stone */
+    const bankSt = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (TER[idx(x, y)] === 'w') continue;
+      [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy], d) => {
+        if (!isW(x + dx, y + dy)) return;
+        const ns = d % 2 === 0, ex = x + 0.5 + dx * 0.5 + dx * 0.025, ez = y + 0.5 + dy * 0.5 + dy * 0.025;
+        for (const [row, yy] of [[0, -0.04], [1, -0.105]]) {
+          const offs = row ? [[-0.44, 0.1], [-0.25, 0.23], [0, 0.23], [0.25, 0.23], [0.44, 0.1]] : [[-0.375, 0.23], [-0.125, 0.23], [0.125, 0.23], [0.375, 0.23]];
+          for (const [o, len] of offs) bankSt.push([ns ? ex + o : ex, yy, ns ? ez : ez + o, ns ? len : 0.06, ns ? 0.06 : len, hh(x + o, y, d + row)]);
+        }
+      });
+    }
+    const bankM = new T.InstancedMesh(G.box, TM({ color: 0xffffff }), Math.max(1, bankSt.length));
+    bankSt.forEach(([x, y, z, sx, sz, r], k) => { bankM.setMatrixAt(k, mtx(x, y, z, sx, 0.058, sz)); bankM.setColorAt(k, tmpC.set(r < 0.5 ? PAL3.stone : PAL3.stoneD).multiplyScalar(0.92 + r * 0.14)); });
+    bankM.count = bankSt.length; bankM.receiveShadow = true; if (bankM.instanceColor) bankM.instanceColor.needsUpdate = true; terr.add(bankM);
+    /* bridges: an arched deck over each span, with posts and a handrail on both sides */
+    const bridgeMat = TM({ color: 0x8b6238 });
+    const brMesh = new T.InstancedMesh(G.box, bridgeMat, Math.max(1, br.length * 7)); let bk = 0;
+    const isBr = (x, y) => inb(x, y) && road[idx(x, y)] && TER[idx(x, y)] === 'w';
+    for (const i of br) {
+      const x = i % W, y = (i / W) | 0, ns = isRoad(x, y - 1) || isRoad(x, y + 1);
+      const [ax, ay] = ns ? [0, 1] : [1, 0];
+      let k0 = 0; while (isBr(x - ax * (k0 + 1), y - ay * (k0 + 1))) k0++;
+      let k1 = 0; while (isBr(x + ax * (k1 + 1), y + ay * (k1 + 1))) k1++;
+      const n = k0 + k1 + 1, A = 0.07 + 0.05 * Math.min(n, 4), hAt = (u) => A * Math.sin(Math.PI * u / n);
+      const hs = hAt(k0), he = hAt(k0 + 1), hc = 0.04 + (hs + he) / 2, sl = Math.atan(he - hs);
+      const tilt = (sx, sy, sz, ox, oy, oz) => ns ? mtx(x + 0.5 + ox, hc + oy, y + 0.5, sx, sy, sz, 0, -sl, 0) : mtx(x + 0.5, hc + oy, y + 0.5 + oz, sx, sy, sz, 0, 0, sl);
+      brMesh.setMatrixAt(bk++, ns ? tilt(0.78, 0.05, 1.02, 0, 0, 0) : tilt(1.02, 0.05, 0.78, 0, 0, 0));
+      for (const s of [-1, 1]) {
+        brMesh.setMatrixAt(bk++, ns ? tilt(0.035, 0.03, 1.02, s * 0.37, 0.15, 0) : tilt(1.02, 0.03, 0.035, 0, 0.15, s * 0.37));
+        const pp = (u, h) => ns ? mtx(x + 0.5 + s * 0.37, 0.04 + h + 0.08, y + u, 0.04, 0.16, 0.04) : mtx(x + u, 0.04 + h + 0.08, y + 0.5 + s * 0.37, 0.04, 0.16, 0.04);
+        brMesh.setMatrixAt(bk++, pp(0.02, hs)); if (k1 === 0) brMesh.setMatrixAt(bk++, pp(0.98, he));
+      }
+    }
+    brMesh.count = bk; brMesh.castShadow = true; brMesh.receiveShadow = true; terr.add(brMesh);
+    /* grass tufts along the roads (not in winter) */
+    if (se !== 3) {
+      const tufts = [];
+      for (const i of rd) {
+        const x = i % W, y = (i / W) | 0;
+        [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy], d) => {
+          const nx = x + dx, ny = y + dy; if (!inb(nx, ny) || isRoad(nx, ny) || TER[idx(nx, ny)] !== '.' || occ[idx(nx, ny)] >= 0 || hh(nx, ny, d + 40) > 0.55) return;
+          const o = hh(x, y, d + 41) - 0.5; tufts.push([x + 0.5 + dx * 0.6 + (dy ? o * 0.8 : 0), y + 0.5 + dy * 0.6 + (dx ? o * 0.8 : 0)]);
+        });
+      }
+      const tuftM = new T.InstancedMesh(G.cone, TM({ color: shade(GRASS3[se], 0.78) }), Math.max(1, tufts.length * 2));
+      let tk = 0; for (const [tx, tz] of tufts) for (const j of [0, 1]) tuftM.setMatrixAt(tk++, mtx(tx + j * 0.07, 0.045, tz + j * 0.05, 0.06, 0.09 - j * 0.02, 0.06));
+      tuftM.count = tk; terr.add(tuftM);
+    }
     // trees & rocks
     const trees = [], rocks = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -3344,7 +3537,7 @@ function make3D() {
       if (t === 'f') for (let k = 0; k < 3; k++) trees.push([x + 0.2 + 0.6 * hh(x, y, k), y + 0.2 + 0.6 * hh(y, x, k + 4), 0.75 + 0.5 * hh(x, y, k + 8), hh(x, y, k + 12) < 0.55 ? 0 : 1, hh(y, x, k + 20)]);
       if (t === 'r') for (let k = 0; k < 2; k++) rocks.push([x + 0.25 + 0.5 * hh(x, y, k + 30), y + 0.25 + 0.5 * hh(y, x, k + 31), 0.3 + 0.25 * hh(x, y, k + 32), hh(x, y, k + 33) * 6]);
     }
-    const nT = Math.max(1, trees.length);
+    const nT = Math.max(1, trees.length), carpets = [];
     const coneM = new T.InstancedMesh(G.cone, TM({ color: 0xffffff }), nT);
     const ballM = new T.InstancedMesh(G.sph, TM({ color: 0xffffff }), nT);
     const trunkM = new T.InstancedMesh(G.cyl, TM({ color: 0x6b4a2e }), nT);
@@ -3354,9 +3547,10 @@ function make3D() {
     trees.forEach(([x, z, s, kind, r], k) => {
       trunkM.setMatrixAt(k, mtx(x, 0.12 * s, z, 0.07 * s, 0.24 * s, 0.07 * s));
       if (kind === 0) { coneM.setMatrixAt(nc, mtx(x, 0.24 * s + 0.32 * s, z, 0.42 * s, 0.7 * s, 0.42 * s)); coneM.setColorAt(nc, tmpC.set(conCol[0]).offsetHSL(0, 0, (r - 0.5) * 0.06)); nc++; }
-      else { ballM.setMatrixAt(nb, mtx(x, 0.24 * s + 0.2 * s, z, 0.48 * s, 0.42 * s, 0.48 * s)); ballM.setColorAt(nb, tmpC.set(leafCol[Math.floor(r * leafCol.length) % leafCol.length])); nb++; }
+      else { const lc = leafCol[Math.floor(r * leafCol.length) % leafCol.length]; ballM.setMatrixAt(nb, mtx(x, 0.24 * s + 0.2 * s, z, 0.48 * s, 0.42 * s, 0.48 * s)); ballM.setColorAt(nb, tmpC.set(lc)); nb++; if (se === 0 && lc === '#f0b8c8') carpets.push([x, z, s]); }
     });
     trunkM.count = trees.length; coneM.count = nc; ballM.count = nb;
+    if (carpets.length) { const cm = new T.InstancedMesh(G.disc, TM({ color: 0xf6c6d4 }), carpets.length); carpets.forEach(([x, z, s2], k) => cm.setMatrixAt(k, mtx(x + 0.03, 0.006, z + 0.03, 0.62 * s2, 1, 0.55 * s2))); cm.receiveShadow = true; terr.add(cm); }
     for (const m of [trunkM, coneM, ballM]) { m.castShadow = true; m.receiveShadow = true; terr.add(m); if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     const rockM = new T.InstancedMesh(G.dodec, TM({ color: se === 3 ? 0xd9dadb : 0x948f86 }), Math.max(1, rocks.length));
     rocks.forEach(([x, z, s, r], k) => rockM.setMatrixAt(k, mtx(x, s * 0.25, z, s, s * 0.75, s, r)));
@@ -3364,34 +3558,116 @@ function make3D() {
     lastSeason = se;
   }
 
-  /* ---- people ---- */
-  const MAXA = 700;
-  const bodyM = new T.InstancedMesh(new T.CylinderGeometry(0.035, 0.065, 0.17, 7), TM({ color: 0xffffff }), MAXA);
-  const headM = new T.InstancedMesh(new T.SphereGeometry(0.042, 8, 6), TM({ color: 0xf1dcc0 }), MAXA);
-  const hatM = new T.InstancedMesh(new T.ConeGeometry(0.075, 0.05, 10), TM({ color: 0xc9a964 }), MAXA);
-  const carryM = new T.InstancedMesh(G.box, TM({ color: 0xffffff }), MAXA);
-  for (const m of [bodyM, carryM]) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(MAXA * 3).fill(1), 3);
-  for (const m of [bodyM, headM, hatM, carryM]) { m.count = 0; m.castShadow = true; m.frustumCulled = false; scene.add(m); }
-  const ROLE = { b: new T.Color('#c84a38'), p: new T.Color('#9a6a3a'), a: new T.Color('#a39a8c'), c: new T.Color('#4a76a3') };
-  const dummy = new T.Object3D();
-  function updateAgents(t) {
-    let n = 0, nc = 0;
-    for (const c of S.c) {
-      if (!c.path || n >= MAXA) continue;
-      const wp = c.path[c.pi] || [c.x, c.y];
-      const ang = Math.atan2(wp[0] - c.x, wp[1] - c.y);
-      const bob = Math.abs(Math.sin(t * 0.014 + c.id)) * 0.025;
-      const role = c.task ? (c.task.type === 'build' ? 'b' : 'p') : c.st === 'arrive' ? 'a' : 'c';
-      const K = 1.35;   /* a little larger than life so people read at the default zoom on tablets */
-      dummy.position.set(c.x, 0.085 * K + bob, c.y); dummy.rotation.set(0, ang, 0); dummy.scale.set(K, K, K); dummy.updateMatrix();
-      bodyM.setMatrixAt(n, dummy.matrix); bodyM.setColorAt(n, ROLE[role]);
-      dummy.position.y = 0.21 * K + bob; dummy.updateMatrix(); headM.setMatrixAt(n, dummy.matrix);
-      dummy.position.y = 0.255 * K + bob; dummy.updateMatrix(); hatM.setMatrixAt(n, dummy.matrix);
-      if (c.carry) { dummy.position.set(c.x, 0.33 * K + bob, c.y); dummy.scale.set(0.12 * K, 0.08 * K, 0.12 * K); dummy.updateMatrix(); carryM.setMatrixAt(nc, dummy.matrix); carryM.setColorAt(nc, tmpC.set(GOODS[c.carry.g].col)); nc++; }
-      n++;
+  /* ---- people: a face-icon billboard on a small two-tone body (role colour + obi), one prop, a blob shadow ----
+     No arms, legs or 3D faces: who someone is reads from the portrait, the colour and the prop. At most 20 are drawn. */
+  const MAXW = 20;
+  const bodyG = new T.CylinderGeometry(0.042, 0.07, 0.16, 8), obiG = new T.CylinderGeometry(0.062, 0.064, 0.03, 8), discG = new T.CircleGeometry(0.5, 18); discG.rotateX(-Math.PI / 2);
+  const peopleMat = TM({ color: 0xffffff });
+  const mkI = (g, mat, n = MAXW) => { const m = new T.InstancedMesh(g, mat, n); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); m.count = 0; m.frustumCulled = false; scene.add(m); return m; };
+  const bodyI = mkI(bodyG, peopleMat), obiI = mkI(obiG, peopleMat), propI = mkI(G.box, peopleMat, MAXW * 2), stickI = mkI(G.cyl, peopleMat), kasaI = mkI(G.cone, peopleMat);
+  const shadowI = new T.InstancedMesh(discG, new T.MeshBasicMaterial({ color: 0x2b2014, transparent: true, opacity: 0.26, depthWrite: false }), MAXW);
+  shadowI.count = 0; shadowI.frustumCulled = false; shadowI.renderOrder = 1; scene.add(shadowI);
+  /* face icons: 256 px circle from the portrait, gold-brown ring, small drop shadow underneath */
+  const faceTexs = new Map(), faceMats = new Map(), nameMats = new Map();
+  function faceSource(key) {
+    if (HERO_ART[key]) {
+      const g = heroGeo(key), s = g.u * 2.7, masked = key === 'kaede' && !(S && S.koi && S.koi.ep.kaede >= 3);
+      return { url: 'data:image/webp;base64,' + HERO_IMG[key], cx: g.x, cy: g.y + g.u * 0.42, s, patch: masked && HERO_FACE.kaede && HERO_FACE.kaede.m_normal };
     }
-    bodyM.count = headM.count = hatM.count = n; carryM.count = nc;
-    for (const m of [bodyM, headM, hatM, carryM]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    const A = NPC_IMG[key]; if (!A) return null;
+    const [, , lx, ly, rx, ry, , b] = A, u = Math.hypot(rx - lx, ry - ly);
+    return { url: npcURL(key, b), cx: (lx + rx) / 2, cy: (ly + ry) / 2 + u * 0.42, s: u * 2.7 };
+  }
+  function drawClamped(g, img, sx, sy, ss, dx, dy, ds) {   /* drawImage with the source square clamped to the picture (Safari rejects out-of-range sources) */
+    const k = ds / ss, x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(img.width, sx + ss), y1 = Math.min(img.height, sy + ss);
+    if (x1 > x0 && y1 > y0) g.drawImage(img, x0, y0, x1 - x0, y1 - y0, dx + (x0 - sx) * k, dy + (y0 - sy) * k, (x1 - x0) * k, (y1 - y0) * k);
+  }
+  function faceTex(key) {
+    const ck = key + (key === 'kaede' && S && S.koi && S.koi.ep.kaede >= 3 ? ':u' : '');
+    let tx = faceTexs.get(ck); if (tx) return tx;
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    tx = new T.CanvasTexture(c); tx.anisotropy = 4; faceTexs.set(ck, tx);
+    const R = 100, CX = 128, CY = 116;
+    const paint = (img, patchImg, src) => {
+      g.clearRect(0, 0, 256, 256);
+      g.save(); g.fillStyle = 'rgba(40,25,15,.32)'; g.filter = 'blur(5px)'; g.beginPath(); g.ellipse(CX, 236, 70, 11, 0, 0, Math.PI * 2); g.fill(); g.restore();
+      g.save(); g.beginPath(); g.arc(CX, CY, R, 0, Math.PI * 2); g.clip(); g.fillStyle = '#f3e7cf'; g.fillRect(0, 0, 256, 256);
+      if (img) {
+        const ds = R * 2, sx = src.cx - src.s / 2, sy = src.cy - src.s / 2;
+        drawClamped(g, img, sx, sy, src.s, CX - R, CY - R, ds);
+        if (patchImg && src.patch) { const k = ds / src.s, [px, py, pw, ph] = src.patch; g.drawImage(patchImg, CX - R + (px - sx) * k, CY - R + (py - sy) * k, pw * k, ph * k); }
+      }
+      g.restore();
+      g.lineWidth = 11; g.strokeStyle = '#a97c22'; g.beginPath(); g.arc(CX, CY, R + 3, 0, Math.PI * 2); g.stroke();
+      g.lineWidth = 2.5; g.strokeStyle = '#5a3e14'; g.beginPath(); g.arc(CX, CY, R + 9, 0, Math.PI * 2); g.stroke();
+      tx.needsUpdate = true;
+    };
+    paint(null);
+    const src = faceSource(key); if (!src) return tx;
+    const img = new Image(); img.onload = () => {
+      if (!src.patch) { paint(img, null, src); return; }
+      const pi = new Image(); pi.onload = () => paint(img, pi, src); pi.onerror = () => paint(img, null, src); pi.src = 'data:image/webp;base64,' + src.patch[4];
+    };
+    img.src = src.url;
+    return tx;
+  }
+  const faceMat = (key) => { const ck = key + (key === 'kaede' && S && S.koi && S.koi.ep.kaede >= 3 ? ':u' : ''); let m = faceMats.get(ck); if (!m) { m = new T.SpriteMaterial({ map: faceTex(key), transparent: true, alphaTest: 0.04 }); faceMats.set(ck, m); } return m; };
+  function nameMat(name) {
+    let m = nameMats.get(name); if (m) return m;
+    const c = document.createElement('canvas'), g = c.getContext('2d'), font = '800 30px "Zen Kaku Gothic New","Hiragino Sans",sans-serif';
+    g.font = font; const w = Math.ceil(g.measureText(name).width) + 26; c.width = w; c.height = 44;
+    g.fillStyle = 'rgba(43,38,34,.86)'; g.beginPath(); if (g.roundRect) g.roundRect(1, 1, w - 2, 42, 10); else g.rect(1, 1, w - 2, 42); g.fill();
+    g.font = font; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, w / 2, 23);
+    const t = new T.CanvasTexture(c); t.minFilter = T.LinearFilter;
+    m = new T.SpriteMaterial({ map: t, transparent: true, depthTest: false }); m.userData = { aspect: w / 44 }; nameMats.set(name, m); return m;
+  }
+  const faceSp = [], nameSp = [];
+  for (let i = 0; i < MAXW; i++) {
+    const f = new T.Sprite(faceMat('omitsu')); f.visible = false; f.renderOrder = 4; scene.add(f); faceSp.push(f);
+    const l = new T.Sprite(nameMat('・')); l.visible = false; l.renderOrder = 23; scene.add(l); nameSp.push(l);
+  }
+  const colCache = new Map(), C3o = (hex) => { let c = colCache.get(hex); if (!c) { c = new T.Color(hex); colCache.set(hex, c); } return c; };
+  const obiOf = (role) => { if (ROLE_OBI[role]) return ROLE_OBI[role]; const c = C3o(ROLE_COL[role]); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.42 ? PAL3.black : PAL3.plaster; };
+  const dummy = new T.Object3D();
+  const putI = (m, n, x, y, z, sx, sy, sz, ry, rx, col) => { dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, 0, 'YXZ'); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); m.setMatrixAt(n, dummy.matrix); m.setColorAt(n, C3o(col)); };
+  function updateAgents(t) {
+    const all = townWalkers(), cx = cam3.tx, cz = cam3.tz, asp = Math.max(1, CW / Math.max(1, CH)), R2 = (cam3.dist * 0.75 * asp) ** 2;
+    for (const a of all) a.d = (a.x - cx) ** 2 + (a.y - cz) ** 2;
+    const vis = all.filter((a) => a.d < R2).sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0) || a.d - b.d).slice(0, MAXW);
+    const Ks = clamp(cam3.dist / 9.5, 1.25, 2.6);
+    let nb = 0, np = 0, ns = 0, nk = 0;
+    for (let i = 0; i < MAXW; i++) { faceSp[i].visible = false; nameSp[i].visible = false; }
+    for (const a of vis) {
+      const walking = !!a.wp;
+      let hx = 0, hz = 1;
+      if (walking) { const dx = a.wp[0] - a.x, dz = a.wp[1] - a.y, l = Math.hypot(dx, dz); if (l > 1e-4) { hx = dx / l; hz = dz / l; } }
+      else if (a.hd != null) { hx = Math.sin(a.hd); hz = Math.cos(a.hd); }
+      const ang = Math.atan2(hx, hz), ph = t * 0.012 + a.id * 1.7, step = walking ? Math.abs(Math.sin(ph)) : 0;
+      const keep = walking ? 0.1 : 0, x = a.x + hz * keep, z = a.y - hx * keep;   /* keep to the left so people pass each other */
+      const bob = step * 0.022 * Ks, lean = walking ? 0.13 : 0, K = Ks * (a.main ? 1.12 : 1), fs = a.main ? 1.3 : 1;
+      const role = a.role, col = ROLE_COL[role] || ROLE_COL.town;
+      putI(bodyI, nb, x, 0.08 * K + bob, z, K, K, K, ang, lean, col);
+      putI(obiI, nb, x + hx * 0.006 * K, 0.098 * K + bob, z + hz * 0.006 * K, K, K, K, ang, lean, obiOf(role));
+      const fy = 0.2 * K + 0.085 * Ks * fs + bob + (walking ? 0 : Math.max(0, Math.sin(t * 0.0016 + a.id)) ** 14 * 0.03 * Ks);
+      const fx = x + hx * 0.025 * K, fz = z + hz * 0.025 * K, fsz = 0.19 * Ks * fs;
+      const sp = faceSp[nb]; sp.material = faceMat(a.face || 'omitsu'); sp.position.set(fx, fy, fz); sp.scale.set(fsz, fsz, 1); sp.visible = true;
+      if (a.main && a.name) { const L = nameSp[nb], m = nameMat(a.name); L.material = m; const lh = cam3.dist * 0.03; L.scale.set(lh * m.userData.aspect, lh, 1); L.position.set(fx, fy + fsz * 0.58 + lh * 0.3, fz); L.visible = true; }
+      const bx = x - hx * 0.06 * K, bz = z - hz * 0.06 * K;   /* behind the back */
+      if (role === 'carp') putI(propI, np++, bx, 0.13 * K + bob, bz, 0.055 * K, 0.21 * K, 0.018 * K, ang, 0.18, PAL3.woodL);
+      else if (role === 'merch') putI(propI, np++, bx, 0.12 * K + bob, bz, 0.1 * K, 0.11 * K, 0.07 * K, ang, 0, PAL3.woodM);
+      else if (a.carry) putI(propI, np++, bx, 0.12 * K + bob, bz, 0.1 * K, 0.08 * K, 0.08 * K, ang, 0, a.carry);
+      if (role === 'farm') {
+        const sx = x + hz * 0.06 * K, sz = z - hx * 0.06 * K;
+        putI(stickI, nk, sx, 0.16 * K + bob, sz, 0.022 * K, 0.3 * K, 0.022 * K, ang, -0.55, PAL3.wood);
+        putI(propI, np++, sx - hx * 0.08 * K, 0.27 * K + bob, sz - hz * 0.08 * K, 0.07 * K, 0.02 * K, 0.06 * K, ang, -0.55, PAL3.stoneD);
+        putI(kasaI, nk, fx, fy + fsz * 0.5, fz, 0.17 * Ks * fs, 0.045 * Ks, 0.17 * Ks * fs, 0, 0, PAL3.straw); nk++;
+      }
+      const sw = 0.19 * K * (1 + (walking ? 0.12 * Math.cos(ph * 2) : 0));
+      shadowI.setMatrixAt(ns++, mtx(x + 0.035 * K, 0.03, z + 0.035 * K, sw, 1, sw * 0.8));
+      nb++;
+    }
+    bodyI.count = obiI.count = nb; propI.count = np; stickI.count = kasaI.count = nk; shadowI.count = ns;
+    for (const m of [bodyI, obiI, propI, stickI, kasaI, shadowI]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
 
   /* ---- labels ---- */
@@ -3451,7 +3727,7 @@ function make3D() {
   /* ---- smoke ---- */
   const smokeTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(240,236,228,.9)'); gr.addColorStop(1, 'rgba(240,236,228,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
   const puffs = [];
-  for (let i = 0; i < 48; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; sp.userData = { age: 9, life: 1 }; fxRoot.add(sp); puffs.push(sp); }
+  for (let i = 0; i < 10; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 })); sp.visible = false; sp.userData = { age: 9, life: 1 }; fxRoot.add(sp); puffs.push(sp); }
   let puffIdx = 0;
   function updateSmoke(dt) {
     const run = !paused && isWork();
@@ -3552,23 +3828,65 @@ function make3D() {
     for (let i = n; i < glows.length; i++) glows[i].visible = false;
   }
 
+  /* ---- seasonal air: petals in spring, falling leaves in autumn, fireflies on spring and summer nights ---- */
+  const NPT = 70;
+  const ptPos = new Float32Array(NPT * 3), ptCol = new Float32Array(NPT * 3), ptSeed = new Float32Array(NPT * 4), ptBase = new Float32Array(NPT * 2);
+  const ptGeo = new T.BufferGeometry(); ptGeo.setAttribute('position', new T.BufferAttribute(ptPos, 3)); ptGeo.setAttribute('color', new T.BufferAttribute(ptCol, 3));
+  const petalTex = canvasTex(32, 32, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(16, 16, 13, 7, 0.6, 0, Math.PI * 2); g.fill(); });
+  const glowPtTex = canvasTex(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 1, 16, 16, 15); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
+  const ptMatN = new T.PointsMaterial({ map: petalTex, vertexColors: true, transparent: true, depthWrite: false, alphaTest: 0.05, size: 7 });
+  const ptMatG = new T.PointsMaterial({ map: glowPtTex, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, size: 9 });
+  const pts = new T.Points(ptGeo, ptMatN); pts.frustumCulled = false; pts.renderOrder = 5; pts.visible = false; scene.add(pts);
+  let ptMode = '';
+  for (let i = 0; i < NPT; i++) for (let k = 0; k < 4; k++) ptSeed[i * 4 + k] = Math.random();
+  const PT_COL = { petal: ['#f6b2c6', '#f9cdd8', '#efa0b8'], leaf: ['#d8742e', '#c8552a', '#e0a43a'], fly: ['#d8ff7a', '#b8f070'] };
+  function updateParticles(t, dt) {
+    const h = hourOf(), se = season(), night = h >= 19.3 || h < 4.6;
+    const mode = night ? (se <= 1 ? 'fly' : '') : se === 0 ? 'petal' : se === 2 ? 'leaf' : '';
+    if (mode !== ptMode) {
+      ptMode = mode; pts.visible = !!mode; if (!mode) return;
+      pts.material = mode === 'fly' ? ptMatG : ptMatN;
+      const C = PT_COL[mode]; for (let i = 0; i < NPT; i++) { tmpC.set(C[i % C.length]); ptCol.set([tmpC.r, tmpC.g, tmpC.b], i * 3); ptPos[i * 3 + 1] = -1; }
+      ptGeo.attributes.color.needsUpdate = true;
+    }
+    if (!mode) return;
+    const span = cam3.dist * 0.75 * Math.max(1, CW / Math.max(1, CH)), s = clamp(110 / cam3.dist, 4, 13), k = Math.min(0.05, dt);
+    pts.material.size = mode === 'fly' ? s * 1.1 : s;
+    for (let i = 0; i < NPT; i++) {
+      const j = i * 3, r = ptSeed.subarray(i * 4, i * 4 + 4);
+      if (mode === 'fly') {
+        const a = t * 0.0004 * (0.6 + r[0]) + r[1] * 40;
+        if (ptPos[j + 1] < 0 || Math.abs(ptPos[j] - cam3.tx) > span || Math.abs(ptPos[j + 2] - cam3.tz) > span) { ptPos[j] = cam3.tx + (r[2] * 2 - 1) * span; ptPos[j + 2] = cam3.tz + (r[3] * 2 - 1) * span; ptPos[j + 1] = 0.2; ptBase[i * 2] = ptPos[j]; ptBase[i * 2 + 1] = ptPos[j + 2]; }
+        ptPos[j] = ptBase[i * 2] + Math.sin(a) * 0.5; ptPos[j + 2] = ptBase[i * 2 + 1] + Math.cos(a * 1.3) * 0.5; ptPos[j + 1] = 0.25 + Math.sin(a * 2.1) * 0.15 + 0.1;
+        const blink = Math.max(0, Math.sin(t * 0.003 * (0.7 + r[1]) + i)) ** 3; tmpC.set(PT_COL.fly[i % 2]).multiplyScalar(blink); ptCol.set([tmpC.r, tmpC.g, tmpC.b], j);
+      } else {
+        if (ptPos[j + 1] < 0 || Math.abs(ptPos[j] - cam3.tx) > span * 1.2 || Math.abs(ptPos[j + 2] - cam3.tz) > span * 1.2) {
+          ptPos[j] = cam3.tx + (Math.random() * 2 - 1) * span; ptPos[j + 2] = cam3.tz + (Math.random() * 2 - 1) * span; ptPos[j + 1] = 1.2 + Math.random() * 2.5;
+        }
+        const sway = Math.sin(t * 0.0012 * (0.6 + r[0]) + i);
+        ptPos[j] += (0.35 + sway * 0.25) * k; ptPos[j + 2] += (0.2 + Math.cos(t * 0.001 + i) * 0.2) * k; ptPos[j + 1] -= (0.32 + r[1] * 0.25) * k;
+      }
+    }
+    ptGeo.attributes.position.needsUpdate = true; if (mode === 'fly') ptGeo.attributes.color.needsUpdate = true;
+  }
+
   /* ---- light & sky ---- */
-  const cDay = new T.Color('#e6dcc6'), cNight = new T.Color('#141a2c'), cDusk = new T.Color('#e8a874');
-  const sunDay = new T.Color('#fff2d8'), sunDusk = new T.Color('#ffb070'), sunMoon = new T.Color('#9fb2e0');
-  const skyDay = new T.Color('#fff4e0'), skyNight = new T.Color('#5d6a96');
+  /* four light stages — morning, noon, evening (orange), night — blended by the hour. The sun stays in the north-west,
+     so every shadow falls to the south-east with the same weight all day. [hour, sun, sun strength, sky, sky strength, background] */
+  const LKEY = [[4.6, '#9fb2e0', 0.32, '#5d6a96', 0.42, '#141a2c'], [6.3, '#ffd2a2', 0.58, '#ffe4c8', 0.52, '#ecd4b8'], [9, '#fff2d8', 0.66, '#fff4e0', 0.58, '#e6dcc6'],
+    [15.6, '#fff2d8', 0.66, '#fff4e0', 0.58, '#e6dcc6'], [17.8, '#ff9c52', 0.62, '#ffc084', 0.56, '#efb784'], [19.4, '#9fb2e0', 0.32, '#5d6a96', 0.42, '#141a2c']]
+    .map(([h, a, ai, b, bi, c]) => [h, new T.Color(a), ai, new T.Color(b), bi, new T.Color(c)]);
+  sun.position.set(W / 2 - 20, 34, H / 2 - 20);
   function updateLights() {
     const h = hourOf();
+    let i = LKEY.findIndex((k) => k[0] > h); if (i <= 0) i = 0;
+    const A = i === 0 ? LKEY[LKEY.length - 1] : LKEY[i - 1], Bk = i === 0 ? LKEY[0] : LKEY[i];
+    const f = i === 0 ? 0 : clamp((h - A[0]) / (Bk[0] - A[0]), 0, 1);
+    sun.color.copy(A[1]).lerp(Bk[1], f); sun.intensity = A[2] + (Bk[2] - A[2]) * f;
+    hemi.color.copy(A[3]).lerp(Bk[3], f); hemi.intensity = A[4] + (Bk[4] - A[4]) * f;
+    bg.copy(A[5]).lerp(Bk[5], f);
     const day = clamp((h - 4.6) / 1.8, 0, 1) * clamp((19.4 - h) / 1.8, 0, 1);
-    const dusk = clamp(1 - Math.abs(h - 18.4) / 1.4, 0, 1) + clamp(1 - Math.abs(h - 5.6) / 1.2, 0, 1);
-    if (day > 0.02) {
-      const ang = clamp((h - 5) / 14, 0, 1) * Math.PI;
-      sun.position.set(W / 2 - Math.cos(ang) * 30, 10 + Math.sin(ang) * 32, H / 2 + 20);
-      sun.color.copy(sunDay).lerp(sunDusk, clamp(dusk, 0, 1) * 0.85);
-      sun.intensity = 0.2 + 0.48 * day;
-    } else { sun.position.set(W / 2 + 12, 40, H / 2 + 14); sun.color.copy(sunMoon); sun.intensity = 0.34; }
-    hemi.intensity = 0.44 + 0.14 * day; hemi.color.copy(skyNight).lerp(skyDay, day);
     nightK = 1 - day;
-    bg.copy(cNight).lerp(cDay, day).lerp(cDusk, clamp(dusk, 0, 1) * 0.28 * Math.max(day, 0.3));
     winMat.emissiveIntensity = (1 - day) * 1.6;
   }
 
@@ -3619,7 +3937,7 @@ function make3D() {
       if (!S || CW < 10) return;
       if (dt > 0 && !window.__fixedQuality) { perf.avg = perf.avg * 0.95 + dt * 0.05; perf.n++; if (perf.n > 120 && perf.avg > 0.045 && perf.level < 2) { perf.level++; perf.n = 0; if (perf.level === 1) { renderer.setPixelRatio(1); api.resize(); } else { sun.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } } }
       if (terrainDirty || season() !== lastSeason) { buildTerrain3(); terrainDirty = false; }
-      syncBuildings(); updateAgents(t); updateLights(); updateGlow(); updateOverlays(t); updateSmoke(dt);
+      syncBuildings(); updateAgents(t); updateLights(); updateGlow(); updateOverlays(t); updateSmoke(dt); updateParticles(t, dt);
       waterTex.offset.set((t * 0.00003) % 1, (t * 0.000015) % 1);
       cam3.az += (cam3.azT - cam3.az) * Math.min(1, dt * 9);
       applyCam(); updateLabels();
