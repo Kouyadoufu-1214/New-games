@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>恋普請 城下町と四つの花</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="ひょんなことから領地を賜った侍が、四人のヒロインと城下町を築く。街づくりと恋愛のシミュレーション">
+<meta name="description" content="殿の鷹を連れ戻した若侍が、荒れ地を任され、四人のヒロインと城下町を築く。街づくりと恋愛のシミュレーション">
 <meta name="theme-color" content="#efe6d2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -408,6 +408,9 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 
 /* ===== VN ===== */
 .vn{position:fixed;inset:0;z-index:30;cursor:pointer;touch-action:manipulation;background:linear-gradient(180deg,rgba(40,24,30,.12),rgba(40,24,30,.5))}
+.vn-bg{position:absolute;inset:0;pointer-events:none;animation:fadeIn .5s ease both}
+.vn-bg svg{width:100%;height:100%;display:block;filter:blur(1.5px) saturate(.92)}
+.vn-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,24,30,0),rgba(40,24,30,.35))}
 .vn-char{position:absolute;left:0;right:0;bottom:120px;top:calc(20px + env(safe-area-inset-top,0px));display:flex;justify-content:center;align-items:flex-end;pointer-events:none;transition:filter .25s,opacity .25s}
 .vn-char.dim{filter:brightness(.72) saturate(.85)}
 .vn-pt{height:100%;max-height:560px;max-width:96%;aspect-ratio:200/240;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}
@@ -738,7 +741,7 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 </section>
 
 <div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-<div class="vn" id="vn" hidden><div class="vn-char" id="vnChar"></div><div class="vn-box"><div class="vn-name" id="vnName"></div><div class="vn-face" id="vnFace"></div><p id="vnText"></p><div class="vn-ch" id="vnChoices"></div><div class="vn-next" id="vnNext">▼</div><button class="vn-auto" id="vnAuto" type="button" aria-pressed="false">オート</button></div></div>
+<div class="vn" id="vn" hidden><div class="vn-bg" id="vnBg" hidden></div><div class="vn-char" id="vnChar"></div><div class="vn-box"><div class="vn-name" id="vnName"></div><div class="vn-face" id="vnFace"></div><p id="vnText"></p><div class="vn-ch" id="vnChoices"></div><div class="vn-next" id="vnNext">▼</div><button class="vn-auto" id="vnAuto" type="button" aria-pressed="false">オート</button></div></div>
 <div class="gc" id="gc" hidden></div>
 <div class="bt" id="bt" hidden></div>
 <div class="clouds" id="clouds" hidden><div class="cl l" id="clL"></div><div class="cl r" id="clR"></div></div>
@@ -970,6 +973,7 @@ const STAGES = [
 ];
 const CHAPTERS = [
   { title: '序章　荒れ地の領主',
+    story: '殿との約束で、川向こうの荒れ地の領主になった。まずは暮らしの土台づくり。森の木を切って材木にし、人の住む長屋を建てる。',
     intro: [['saeki', 'ここがそなたの領地じゃ。荒れ地とはいえ、川と森と岩場がある。まずは暮らしの土台を整えよ。'],
       ['gen', '棟梁の源兵衛でさあ。建物は置いただけじゃ建ちません。人足が蔵から材木を運び、普請小屋の大工が組み上げるんで。'],
       ['koharu:happy', '道がないと人も荷も通れないんだって！ まずは北西の森のそばに木こり小屋だよ。道をつなぐのも忘れずにね！']],
@@ -978,7 +982,9 @@ const CHAPTERS = [
       { t: '長屋を建てて3軒にする', ok: () => doneCount('house') >= 3 }],
     outro: [['saeki', 'うむ、村らしくなってきた。次は食い扶持じゃ。'], ['koharu:happy', 'やったね！ {me}様、ちょっと見直したかも！']], reward: 60, unlock: '漁師小屋・石切り場' },
   { title: '第一章　村を開く',
-    intro: [['shino', '村年寄のしのと申します。田んぼは春に植えて秋に実り、冬は休みます。'],
+    story: '人が住めば食べ物がいる。焼け残った村の年寄・しのに教わり、田んぼと漁で冬を越す備えをする。',
+    intro: [['shino', '村年寄のしのと申します。この村は戦で焼け、残ったのは年寄りと子どもばかり。領主さまが来てくださって、皆ほっとしております。'],
+      ['shino', '田んぼは春に植えて秋に実り、冬は休みます。'],
       ['shino', '冬を越すには、秋のうちに米を蔵にたくわえねばなりません。川で魚をとるのも助けになります。'],
       ['chizuru', 'お腹がすくと、みんなぎすぎすしちゃうもの。お米は多めにね、{me}くん。']],
     goals: [{ t: '田んぼを2つ作る', ok: () => doneCount('paddy') >= 2 },
@@ -986,7 +992,9 @@ const CHAPTERS = [
       { t: '人口30人', ok: () => S.c.length >= 30 }],
     outro: [['shino', 'これで皆、飢えずにすみます。人も少しずつ集まってまいりました。'], ['chizuru:happy', 'うふふ、村がにぎやかになってきたわね。']], reward: 80, unlock: '市' },
   { title: '第二章　市が立つ',
+    story: '「川向こうに町ができるらしい」と噂を聞いて、人が集まり始めた。市を立てて暮らしを回し、蔵を増やすための石を切り出す。夜には、黒鉄の残党らしき影も見え始める。',
     intro: [['saeki', '人が増えれば、蔵から配るだけでは手が回らぬ。市を立て、町人に食べ物が行き渡るようにせよ。'],
+      ['saeki', '……それと、夜の見回りから知らせがあった。山のほうに、黒い鎧の影を見た者がおる。黒鉄の残党であろう。'],
       ['gen', '新しい蔵には石がいる。南の岩場で石を切り出しやしょう。'],
       ['yukino', '石は蔵の建て増しに欠かせません。……計算上、三十はたくわえておくべきです。']],
     goals: [{ t: '市を建てる', ok: () => doneCount('market') >= 1 },
@@ -995,7 +1003,8 @@ const CHAPTERS = [
       { t: '人口45人', ok: () => S.c.length >= 45 }],
     outro: [['saeki', '市はにぎわっておるな。だが城を築くには金がいる。'], ['yukino', '……次は商いですね。腕が鳴ります。']], reward: 100, unlock: '問屋・粘土場・瓦窯' },
   { title: '第三章　街道の商い',
-    intro: [['saeki', '西の街道には商人が行き交う。問屋を構え、余った品を売って金を作れ。'],
+    story: '殿の許しを得て城を築くには、金と、城の屋根に葺く瓦がいる。街道の商人と商いをして金を蓄え、瓦を焼く。',
+    intro: [['saeki', '西の街道には商人が行き交う。問屋を構え、余った品を売って金を作れ。城を築くには、まず金蔵が潤わねばならぬ。'],
       ['gen', '城の屋根には瓦がいる。川べりの粘土を掘って、瓦窯で焼くんでさあ。燃料の原木もお忘れなく。'],
       ['yukino:happy', '商いなら任せてください。帳尻は、私が合わせます。']],
     goals: [{ t: '問屋を建てる', ok: () => doneCount('tonya') >= 1 },
@@ -1004,6 +1013,7 @@ const CHAPTERS = [
       { t: '所持金400両', ok: () => S.money >= 400 }],
     outro: [['saeki', '金蔵も潤ってきた。そろそろ民の暮らしにも目を向けよ。']], reward: 150, unlock: '湯屋・神社・酒蔵・町家' },
   { title: '第四章　暮らしを整える',
+    story: '殿の言う「見事な城下町」とは、町人が笑って暮らせる町のこと。湯屋や神社で暮らしを整える。整えば、城下で初めての夏祭り。',
     intro: [['shino', '町が大きくなるにつれ、皆の楽しみも求められております。湯屋や神社があれば、人も集まりましょう。'],
       ['chizuru', '酒蔵のお酒を市に並べたら、町のみんな大喜びよ。湯屋と神社ができたら、町の空気も柔らかくなるわ。']],
     goals: [{ t: '湯屋を建てる', ok: () => doneCount('bath') >= 1 },
@@ -1012,12 +1022,14 @@ const CHAPTERS = [
       { t: '人口70人', ok: () => S.c.length >= 70 }],
     outro: [['saeki', '町人の顔が明るい。殿もお喜びであろう。いよいよ築城じゃ。'], ['saeki:happy', 'その前に……今宵は城下で初めての夏祭りじゃ。領主どのも、たまには羽を伸ばされよ。']], reward: 200, unlock: '寺・城の石垣' },
   { title: '第五章　石垣を積む',
-    intro: [['saeki', '殿より築城のお許しが出た。城山に石垣を積め。石を150、たっぷり集めよ。城山をタップすれば普請を始められる。'],
+    story: '町の評判が殿に届き、築城のお許しが出た。城山に石垣を積む。',
+    intro: [['saeki', '町の評判を聞かれた殿より、築城のお許しが出た。約束の半ばまで来たな。城山に石垣を積め。石を150、たっぷり集めよ。城山をタップすれば普請を始められる。'],
       ['gen', '大仕事だ。人足と大工を増やして、城山まで道をつないでおくといい。'],
       ['koharu:happy', 'お城！ お城だよ！ あたしも石運び手伝う！']],
     goals: [{ t: '城山に石垣を築く', ok: () => S.castle >= 1 }],
     outro: [['saeki', '見事な石垣じゃ。']], reward: 200, unlock: '御殿・天守' },
   { title: '第六章　御殿と天守',
+    story: '御殿と天守を上げれば、殿との約束は果たされる。旧領を取り返そうとする黒鉄玄蕃も、この城を狙っている。',
     intro: [['saeki', '次は御殿、そして天守。そなたの城と、城下の誇りを築くのだ。'],
       ['gen', '瓦と材木が山ほどいる。窯と製材所をもう一つずつ増やすのも手ですぜ。'],
       ['kaede', '……玄蕃も、この城を狙ってくるはず。守りも固めて。']],
@@ -1763,26 +1775,42 @@ const LORD_TRIB = ['おお、これが噂の品か！ 見事、見事！', 'う�
 const MIKADO_TRIB = ['……よき品である。民を慈しむ心が見える。', '……青葉の川辺の町か。いつか、この目で見てみたいものよ。', '……大儀であった。その町に、末永き泰平あれ。'];
 const PROLOGUE = [
   ['nar', '戦の世が終わって十余年。', 'clear'],
-  ['nar', '青葉藩の下級武士である若侍は、その日、殿の鷹狩りのお供をしていた。'],
+  ['nar', '青葉藩の川向こうには、戦で焼けたまま打ち捨てられた荒れ地が広がっていた。もとは戦で滅んだ黒鉄家の領地である。'],
+  { bg: 'hawking' },
+  ['nar', 'その日、青葉藩の下級武士である若侍は、殿の鷹狩りのお供をしていた。'],
   ['nar', 'その若侍の名は――'],
   { input: 'name' },
   ['lord:surprise', 'むっ！ わしの鷹が……疾風が逃げおった！'],
-  ['nar', '殿の鷹「疾風」は空高く舞い上がり、ぐるりと輪をかいて――なぜか{me}の頭の上に降りた。'],
-  ['me', 'うわっ……！？ と、殿、鷹が……！'],
-  ['lord:happy', 'はっはっは！ 疾風がそなたを選んだか。気に入った！ 褒美をとらす。'],
-  ['lord:happy', '川向こうの荒れ地、あそこをそなたの領地とせよ。好きに町を開くがよい！'],
-  ['saeki:surprise', 'と、殿！？ あの荒れ地は人も少なく……'],
-  ['lord', 'よいよい。見事な城下町にできたなら、城を築くことも許そう。佐伯、手を貸してやれ。'],
-  ['nar', 'こうして{me}は、ひょんなことから領主となった。', 'clear'],
+  ['nar', '殿の鷹「疾風」は川を越え、荒れ地の奥へ消えていった。'],
+  ['saeki:surprise', '川向こうは、黒鉄家の残党がうろつくと噂の地。誰ぞ、追える者は……'],
+  ['nar', '供の侍たちが顔を見合わせる中、{me}はひとり川へ飛び込んだ。'],
+  { bg: 'river' },
+  ['nar', '荒れ地の奥。疾風は、何者かが仕掛けた罠に足を取られ、もがいていた。', 'clear'],
+  ['me', '……よし、外れた。もう大丈夫だ。'],
+  ['nar', '罠の鉄には、黒鉄家の紋が刻まれていた。'],
+  ['nar', '疾風を腕にのせて見渡すと、澄んだ川と深い森、石の取れる岩場があった。焼け残った小さな村では、人々が細々と暮らしている。'],
+  ['me', '（……ここは、ただの荒れ地じゃない。人が住めば、きっと町になる）'],
+  { bg: 'hall' },
+  ['nar', '――夕刻。疾風を連れ帰った{me}は、殿の前に呼ばれた。', 'clear'],
+  ['lord:happy', 'よくぞ疾風を連れ戻した。して、川向こうで何を見た？'],
+  ['me', '黒鉄の紋の罠がございました。それと、あの地には川も森も岩場もあり、まだ人も暮らしております。'],
+  ['me', '町を開けば、残党も近づけませぬ。藩の守りにもなりましょう。'],
+  ['lord:surprise', 'ほう……下級の身で、わしに意見するか。'],
+  ['lord:happy', 'はっはっは！ 気に入った。ならば、言い出したそなたがやってみせよ。'],
+  ['lord:happy', '川向こうの荒れ地を、そなたの領地とする。黒鉄の残党が手を出せぬほどの城下町にしてみせよ。'],
+  ['saeki:surprise', 'と、殿！？ 町づくりなど、この若者には荷が重うございます……'],
+  ['lord', 'ゆえに、そなたが付くのだ、佐伯。見事な町になったあかつきには、城を築くことも許そう。'],
+  ['nar', 'こうして{me}は、鷹が結んだ縁で、荒れ地の領主となった。', 'clear'],
+  { bg: null },
   ['nar', '――数日後。川のほとりの荒れ地。'],
   ['koharu:happy', 'あっ、あんたが新しい領主さま？ ……へえ、ずいぶん若いんだね！'],
-  ['koharu', 'あたしは小春！ 棟梁・源兵衛の娘だよ。屋根の上でも川の中でも、どこでも走ってくからね！'],
+  ['koharu', 'あたしは小春！ 棟梁・源兵衛の娘だよ。殿の言いつけで、お父ちゃんと普請の手伝いに来たんだ！'],
   ['yukino', '……勘定方の雪乃です。叔父の佐伯に言われて、この領地の帳簿を預かりに来ました。'],
   ['yukino', '無駄遣いは許しません。……よろしくお願いします、{me}様。'],
-  ['chizuru:happy', 'あらあら、にぎやかねえ。村で茶屋をしている千鶴よ。'],
-  ['chizuru', '困ったことがあったら、お姉さんに何でも言ってちょうだいね。'],
-  ['saeki', '領主には、仕事を手伝う秘書役がいたほうがよかろう。三人とも、そなたを手伝いたいと申しておる。'],
-  ['saeki', '秘書はいつでも替えられる。それぞれ得意なことが違うゆえ、町の様子を見て選ぶとよい。'],
+  ['chizuru:happy', 'あらあら、にぎやかねえ。焼け残った村で茶屋をしている千鶴よ。'],
+  ['chizuru', 'この村にまた人が増えるなら、こんなにうれしいことはないわ。お姉さんも手伝うわね。'],
+  ['saeki', '町づくりは一人ではできぬ。三人とも、そなたを手伝いたいと申しておる。そばで仕事を助ける「秘書」を一人選ぶがよい。'],
+  ['saeki', '秘書はいつでも替えられる。……それと、殿との約束を忘れるな。町を大きくし、城山に天守を上げることじゃ。'],
 ];
 const KAEDE_MEET = [
   ['nar', '夜。見張り櫓の鐘が、激しく鳴り響いた。', 'clear'],
@@ -1796,6 +1824,7 @@ const KAEDE_MEET = [
   ['kaede:angry', '……去れ。'],
   ['nar', '闇武者は、闇に溶けるように消えていった。'],
   ['kaede', '……楓。玄蕃の手の者だった。今は違う。'],
+  ['kaede', '玄蕃は、戦で失った旧領を取り返すつもり。この川辺は、もとはあいつの土地。'],
   ['kaede', 'この町は、あいつに狙われてる。……しばらく、ここにいる。'],
   ['koharu:surprise', 'す、すごい……！ ねえねえ、忍者なの！？ かっこいい！'],
   ['kaede', '……うるさい。'],
@@ -1810,8 +1839,8 @@ const ENVOY = [
 ];
 const GENBA_IN = [
   ['nar', '地鳴りのような馬蹄の音。城下の外れに、黒い旗がひるがえった。', 'clear'],
-  ['genba', '我が名は黒鉄玄蕃。泰平など、まやかしよ。'],
-  ['genba', 'この町を焼き払い、我が城とする。'],
+  ['genba', '我が名は黒鉄玄蕃。この川辺は、もとは我が黒鉄の地よ。'],
+  ['genba', '戦に敗れて十余年……勝手に町など開きおって。焼き払い、我が城として取り返す。'],
   ['kaede:angry', '……玄蕃。'],
   ['genba', '楓か。犬が主を噛むか。'],
   ['me', 'この町には、指一本触れさせない！'],
@@ -4029,10 +4058,26 @@ function openGoals() {
   const ch = CHAPTERS[S.chapter];
   if (!ch) { openSheet(`${head('自', '#58733a', '自由普請', '城下町を思うままに')}<p class="desc">物語はおしまいです。人口や満足度をどこまで高められるか挑戦してください。</p>`); return; }
   const render = () => `${head('帖', '#b23c2a', ch.title.split('　')[0], ch.title.split('　')[1])}
+    ${ch.story ? `<p class="desc">${ch.story}</p>` : ''}
     <ul class="goals">${ch.goals.map((g) => `<li class="${g.ok() ? 'ok' : ''}"><i>${g.ok() ? '✓' : ''}</i><span>${g.t}</span></li>`).join('')}</ul>
     <p class="note">達成すると ${ch.reward}両${ch.unlock ? `。${ch.unlock}が建てられるようになります` : ''}。</p>
-    <div class="acts"><button class="btn" type="button" data-act="replay">話をもう一度聞く</button><button class="btn btn-shu" type="button" data-act="close">閉じる</button></div>`;
+    <div class="acts"><button class="btn" type="button" data-act="replay">話をもう一度聞く</button><button class="btn" type="button" data-act="story">あらすじ</button><button class="btn btn-shu" type="button" data-act="close">閉じる</button></div>`;
   openSheet(render(), { refresh: () => { $('sheet').innerHTML = render(); } });
+}
+/* the story so far: the promise to the lord, who is who, and what each chapter was about */
+function openStory() {
+  const K = S.koi, me = K.name, cur = Math.min(S.chapter, CHAPTERS.length - 1);
+  const who = [['koharu', '小春', '棟梁・源兵衛の娘。殿の言いつけで普請を手伝いに来た'], ['yukino', '雪乃', '家老・佐伯の姪で勘定方。領地の帳簿を預かる'], ['chizuru', '千鶴', '焼け残った村で茶屋をしている。村のみんなのお姉さん'],
+    ['kaede', '楓', '黒鉄玄蕃の忍びだったが、抜けて町を守っている'], ['lord', '殿・青葉守', '青葉藩の殿。逃げた鷹・疾風を連れ戻した{me}に、荒れ地の町づくりを任せた'], ['saeki', '家老・佐伯', '殿に命じられた{me}のお目付け役'],
+    ['gen', '棟梁・源兵衛', '町の普請を取り仕切る大工の頭'], ['shino', '村年寄・しの', '焼け残った村の年寄。田んぼや暮らしのことに詳しい'], ['genba', '黒鉄玄蕃', '戦で滅んだ黒鉄家の当主。この川辺はもとは黒鉄の地で、取り返そうと狙っている']]
+    .filter(([k]) => (k !== 'kaede' || K.met.kaede));
+  const chs = CHAPTERS.slice(0, cur + 1).map((c, i) => `<div><span style="color:var(--ink)">${c.title}${i === cur && S.chapter < CHAPTERS.length ? '（いまここ）' : ''}</span></div><p class="desc">${c.story || ''}</p>`).join('');
+  openSheet(`${head('筋', '#7a5230', 'あらすじ', '恋普請のこれまで')}
+    <p class="desc">${tpl(`戦の世が終わって十余年。青葉藩の下級武士・{me}は、殿の鷹狩りで逃げた鷹「疾風」を、黒鉄家の残党がうろつく川向こうの荒れ地まで追って連れ戻した。荒れ地に町を開けば藩の守りになると申し出た{me}に、殿は「ならばやってみせよ」とその地を任せた。`)}</p>
+    <div class="skill" style="--hc:var(--shu)"><b>殿との約束</b><span>荒れ地を、黒鉄の残党も手を出せない城下町にし、城山に天守を上げる。果たせば、{me}はその城の主になる。</span><small>第四章のあと、城下の夏祭りで誰と過ごすかで恋の行方が決まる</small></div>
+    <div class="sec">これまで</div><div class="rows" style="gap:6px">${chs}</div>
+    <div class="sec">人物</div><div class="cards">${who.map(([k, n, d]) => `<div class="card" style="cursor:default">${faceIcon(k)}<span class="c-main"><b>${n}</b><span>${tpl(d)}</span></span></div>`).join('')}</div>
+    <div class="acts"><button class="btn btn-shu" type="button" data-act="close">閉じる</button></div>`.replace(/\{me\}/g, me), { short: false });
 }
 
 /* --- build menu --- */
@@ -4232,7 +4277,8 @@ function openMenu() {
   openSheet(`${head('他', '#6c6257', 'その他', '記録と設定')}
     <div class="acts"><button class="btn" type="button" data-ka="sec">秘書</button><button class="btn" type="button" data-ka="mem">思い出帖</button></div>
     <div class="acts"><button class="btn" type="button" data-ka="zukan" data-t="machi">人別帳（図鑑）</button><button class="btn" type="button" data-ka="lv">領主レベル</button></div>
-    <div class="acts"><button class="btn" type="button" data-ka="login">ログインボーナス</button><button class="btn" type="button" data-act="help">遊び方</button></div>
+    <div class="acts"><button class="btn" type="button" data-act="story">あらすじ</button><button class="btn" type="button" data-act="help">遊び方</button></div>
+    <div class="acts"><button class="btn" type="button" data-ka="login">ログインボーナス</button></div>
     <div class="acts"><button class="btn" type="button" data-act="sound">効果音：${SET.sound ? 'オン' : 'オフ'}</button><button class="btn" type="button" data-act="amb">環境音：${SET.amb !== false ? 'オン' : 'オフ'}</button><button class="btn" type="button" data-act="music">音楽：${SET.music !== false ? 'オン' : 'オフ'}</button></div>
     <div class="acts"><button class="btn" type="button" data-act="save">いま保存する</button><button class="btn" type="button" data-act="title">タイトルへ</button></div>
     <p class="note">町は1日ごとと、建物を建てたときに自動で保存されます（このブラウザの中だけ）。</p>`, { short: false });
@@ -4260,6 +4306,7 @@ $('sheet').addEventListener('click', (e) => {
   if (act === 'close') { closeSheet(); return; }
   if (act === 'replay') { const ch = CHAPTERS[S.chapter]; closeSheet(); playStory([...ch.intro], () => openGoals()); return; }
   if (act === 'help') { openHelp(); return; }
+  if (act === 'story') { openStory(); return; }
   if (act === 'sound') { SET.sound = !SET.sound; saveSet(); t.textContent = `効果音：${SET.sound ? 'オン' : 'オフ'}`; if (SET.sound) sfx.unlock(); else sfx.ambience(null); return; }
   if (act === 'music') { SET.music = SET.music === false; saveSet(); t.textContent = `音楽：${SET.music !== false ? 'オン' : 'オフ'}`; if (SET.music === false) sfx.musicStop(0.5); else sfx.musicLoad(); return; }
   if (act === 'amb') { SET.amb = SET.amb === false; saveSet(); t.textContent = `環境音：${SET.amb !== false ? 'オン' : 'オフ'}`; if (SET.amb === false) sfx.ambience(null); return; }
@@ -4516,7 +4563,7 @@ function vnAutoArm() { clearTimeout(VN.at); if (!VN.auto || VN.choosing || $('vn
 function playScene(lines, done, opt = {}) {
   VN.q = lines.slice(); VN.done = done || null; VN.replay = !!opt.replay; VN.cur = null; VN.choosing = false;
   VN.auto = !!SET.vnAuto; $('vnAuto').classList.toggle('on', VN.auto); $('vnAuto').setAttribute('aria-pressed', String(VN.auto));
-  $('vn').hidden = false; $('vnChar').innerHTML = ''; $('vnChoices').innerHTML = ''; $('vnFace').innerHTML = '';
+  $('vn').hidden = false; $('vnChar').innerHTML = ''; $('vnChoices').innerHTML = ''; $('vnFace').innerHTML = ''; $('vnBg').hidden = true; $('vnBg').innerHTML = '';
   vnNext();
 }
 function vnType(text) {
@@ -4533,6 +4580,7 @@ function vnNext() {
   if (ln.q) { vnChoice(ln.q); return; }
   if (ln.input) { vnInput(); return; }
   if (ln.fx) { vnFx(ln.fx); vnNext(); return; }
+  if ('bg' in ln) { const g = $('vnBg'); g.hidden = !ln.bg; g.innerHTML = ln.bg ? bgSvg(ln.bg) : ''; vnNext(); return; }
   const [who, ex] = ln[0].split(':'), v = $('vn'), ch = $('vnChar');
   $('vnChoices').innerHTML = '';
   if (who === 'nar') {
@@ -5138,7 +5186,7 @@ function playOpening() {
   opM(26.1, () => { opClear(); stage('river', `<div class="sp c">${pt(NPC.me.sp, 'normal')}</div>${who('主人公・若き領主')}`); });
   opM(29.3, () => {
     opClear();
-    stage('hawking', `<div class="kite">${kiteSvg}</div><div class="sp l">${pt(NPC.me.sp, 'normal')}</div><div class="sp r">${pt(NPC.lord.sp, 'normal')}</div>${OP.mus ? '' : '<div class="op-cap">ひょんなことから、領地を賜った一人の侍</div>'}`, 'duo');
+    stage('hawking', `<div class="kite">${kiteSvg}</div><div class="sp l">${pt(NPC.me.sp, 'normal')}</div><div class="sp r">${pt(NPC.lord.sp, 'normal')}</div>${OP.mus ? '' : '<div class="op-cap">逃げた鷹が結んだ縁で、荒れ地を任された一人の侍</div>'}`, 'duo');
     sfx.kite(0.1, 0.08);
   });
   opM(32.45, () => { opClear(); stage('hall', `<div class="sp c big">${pt(NPC.lord.sp, 'normal')}</div><div class="sp fr">${pt(NPC.me.sp, 'normal')}</div>${who('殿・青葉守')}`, 'hall'); });
