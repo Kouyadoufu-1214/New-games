@@ -62,6 +62,11 @@ h1,h2,h3,p{margin:0}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper-3)}
 .seg button{border:0;background:none;padding:7px 6px;font-size:11px;font-weight:900;cursor:pointer;min-width:28px;touch-action:manipulation;letter-spacing:-.1em}
 .seg button.on{background:var(--ink);color:var(--paper-3)}
+.stockbar{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:-2px}
+.stockbar::-webkit-scrollbar{display:none}
+.stockbar span{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;background:var(--paper-3);border:1px solid var(--line);border-radius:99px;padding:1px 8px 1px 4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stockbar span i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(0,0,0,.25);flex:none}
+.stockbar span.low{color:var(--shu);border-color:#e0a090}
 .goal{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--paper-3);border:1px solid var(--line);border-left:4px solid var(--shu);border-radius:10px;padding:5px 10px;cursor:pointer;text-align:left;width:100%}
 .goal .g-ch{font-family:var(--font-display);font-weight:800;font-size:12.5px;white-space:nowrap}
 .goal .g-t{font-size:12.5px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -414,6 +419,9 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 .vn.nar .vn-box p{color:#5a4a3a}
 .vn-face{position:absolute;right:12px;top:-34px;width:58px;height:58px;border-radius:50%;overflow:hidden;border:3px solid #fff;background:#dfe6f0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .vn-face:empty{display:none}
+.vn-auto{position:absolute;right:12px;top:-30px;border:2px solid #fff;border-radius:99px;background:rgba(43,38,34,.72);color:#fff;font-size:12px;font-weight:900;padding:3px 12px;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.vn-auto.on{background:var(--shu)}
+.vn-face:not(:empty)~.vn-auto{right:80px}
 .vn-next{position:absolute;right:16px;bottom:6px;color:var(--shu);font-size:13px;animation:bob 1s ease-in-out infinite}
 .vn-ch{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .vn-ch:empty{display:none}
@@ -694,11 +702,12 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
         <div class="stat"><i>食</i><b id="sFood">0</b></div>
       </div>
     </div>
+    <div class="stockbar" id="stockBar" aria-label="蔵と市にある品"></div>
     <div class="top-row">
       <button class="lv" id="lvBtn" type="button" aria-label="領主レベル"><i>Lv</i><b id="sLv">1</b><span class="xpb"><s id="sXp"></s></span></button>
       <button class="goal" id="goalBtn" type="button"><span class="g-ch" id="gCh"></span><span class="g-t" id="gT"></span><span class="g-n" id="gN"></span></button>
       <div class="seg" id="speed" role="group" aria-label="時の速さ">
-        <button type="button" data-s="0" aria-label="止める">❚❚</button><button type="button" data-s="1" aria-label="ふつう">▶</button><button type="button" data-s="3" aria-label="はやい">▶▶</button><button type="button" data-s="6" aria-label="とてもはやい">▶▶▶</button>
+        <button type="button" data-s="0" aria-label="止める">❚❚</button><button type="button" data-s="1" aria-label="ふつう">▶</button><button type="button" data-s="3" aria-label="はやい">▶▶</button><button type="button" data-s="12" aria-label="とてもはやい">▶▶▶</button>
       </div>
     </div>
   </header>
@@ -708,6 +717,7 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
     <div class="rot" id="rotBtns" hidden><button type="button" data-rot="1" aria-label="左に回す">⟲</button><button type="button" data-rot="-1" aria-label="右に回す">⟳</button></div>
     <div class="placebar gut" id="placebar" hidden>
       <div class="pb-t"><b id="pbT"></b><span id="pbS"></span></div>
+      <button class="btn" id="pbRot" type="button" hidden>向き</button>
       <button class="btn btn-shu" id="pbOk" type="button">決定</button>
       <button class="btn" id="pbNo" type="button">やめる</button>
     </div>
@@ -728,7 +738,7 @@ img.pt{object-fit:contain;object-position:50% 100%;image-rendering:pixelated;ima
 </section>
 
 <div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-<div class="vn" id="vn" hidden><div class="vn-char" id="vnChar"></div><div class="vn-box"><div class="vn-name" id="vnName"></div><div class="vn-face" id="vnFace"></div><p id="vnText"></p><div class="vn-ch" id="vnChoices"></div><div class="vn-next" id="vnNext">▼</div></div></div>
+<div class="vn" id="vn" hidden><div class="vn-char" id="vnChar"></div><div class="vn-box"><div class="vn-name" id="vnName"></div><div class="vn-face" id="vnFace"></div><p id="vnText"></p><div class="vn-ch" id="vnChoices"></div><div class="vn-next" id="vnNext">▼</div><button class="vn-auto" id="vnAuto" type="button" aria-pressed="false">オート</button></div></div>
 <div class="gc" id="gc" hidden></div>
 <div class="bt" id="bt" hidden></div>
 <div class="clouds" id="clouds" hidden><div class="cl l" id="clL"></div><div class="cl r" id="clR"></div></div>
@@ -886,7 +896,8 @@ const $ = (id) => document.getElementById(id);
 
 /* ======================= constants & data ======================= */
 const W = 32, H = 32, N = W * H, TS = 28;
-const HOUR_SEC = 2.5, WALK = 8, CARRY = 6, BUILD_RATE = 1.2, OUT_CAP = 24, IN_TARGET = 12, EAT = 0.4;
+/* 1x: a game hour is 6 s (a day about 2.4 min), slow enough to watch people go about their lives */
+const HOUR_SEC = 6, WALK = 8, CARRY = 6, BUILD_RATE = 1.2, OUT_CAP = 24, IN_TARGET = 12, EAT = 0.4;
 const GATE = 20 * W + 0;
 const CASTLE = { x: 16, y: 9, w: 4, h: 4 };
 const SAVE_KEY = 'jokamachi:save:v1', SET_KEY = 'jokamachi:settings:v1';
@@ -1638,6 +1649,12 @@ const LOGIN_R = [
   { t: '小判80枚', ic: '判', f: () => { S.koi.koban += 80; } },
   { t: '招き札3枚・小判50枚', ic: '★', f: () => { S.koi.ticket += 3; S.koi.koban += 50; } },
 ];
+const REACT = {
+  koharu: { win: ['やったね！ {me}様、町を守れたよ！', 'へへっ、あたしたち、けっこう強いでしょ？'], lose: ['ごめん……あたし、もっと頑張れたのに。', '悔しいなあ……。壊れたところは、あたしが直すから！'] },
+  yukino: { win: ['被害なし。見事な采配でした、{me}様。', '……計算どおりです。少し、ほっとしました。'], lose: ['……損害は最小限に抑えます。立て直しましょう。', '私の読みが甘かったようです。申し訳ありません。'] },
+  chizuru: { win: ['お疲れさま。みんな無事でよかったわ。', 'うふふ、頼もしいのね。今夜はお茶をいれてあげる。'], lose: ['大丈夫。町の人たちは、私が励ましておくわ。', '気を落とさないで。次はきっと守れるわ。'] },
+  kaede: { win: ['……片付いた。町は無事だ。', '……悪くない采配だった。'], lose: ['……すまない。私の力が足りなかった。', '……次は、必ず止める。'] },
+};
 const SAY = {
   koharu: { food: 'お米が足りないよ！ 田んぼか漁師小屋、増やそ！', jobless: '仕事がない人がたくさんいるよ。何か建てて働いてもらお！', porter: '人足さんたち、てんてこ舞いだよ！ 蔵を増やしてあげて！', event: '大変だよ！ 左上のお知らせから、早く行かなきゃ！', ep: 'ねえねえ、ちょっと話があるんだけど……（タップ）', login: '今日も来てくれたんだ！ えへへ、うれしいな！',
     idle: ['今日もいい天気！ 普請日和だね！', '屋根の上から見ると、町がちょっとずつ大きくなってるのがわかるよ', 'お腹すいたー！ おにぎり持ってない？', 'あたし、木登りなら町一番なんだから！', '招集で職人さんが増えると、普請がはかどるよ！'],
@@ -1805,6 +1822,7 @@ const road = new Uint8Array(N);
 const comp = new Int32Array(N).fill(-1);
 const bmap = new Map();
 let SET = { speed: 1, sound: true, ...store.get(SET_KEY, {}) };
+if (SET.speed === 6) SET.speed = 12;   /* the fastest button moved from 6x to 12x when 1x was slowed down */
 const saveSet = () => store.set(SET_KEY, SET);
 const B = (id) => bmap.get(id);
 const doneCount = (k) => S.b.reduce((n, b) => n + (b.k === k && b.done ? 1 : 0), 0);
@@ -1926,7 +1944,7 @@ function newCitizen(home) {
 function newGame() {
   TER = makeMap();
   S = { v: 1, t: 4.95, money: 150, chapter: 0, b: [], c: [], nid: 1, castle: 0, happy: 55, stats: { today: { made: {}, used: {} }, yday: { made: {}, used: {} }, tiles: 0 },
-    seen: {}, arrivals: [], sold: 0, koi: koiDefault() };
+    seen: {}, arrivals: [], sold: 0, koi: koiDefault(), land: 0 };
   recalcMod();
   road.fill(0);
   for (let x = 0; x <= 15; x++) road[idx(x, 20)] = 1;
@@ -1944,10 +1962,10 @@ function newGame() {
 }
 function serialize() {
   return {
-    v: 1, t: S.t, money: S.money, chapter: S.chapter, castle: S.castle, happy: S.happy, nid: S.nid, stats: S.stats, seen: S.seen, sold: S.sold, koi: S.koi,
+    v: 1, t: S.t, money: S.money, chapter: S.chapter, land: S.land, castle: S.castle, happy: S.happy, nid: S.nid, stats: S.stats, seen: S.seen, sold: S.sold, koi: S.koi,
     ter: TER.join(''), road: Array.from(road).join(''),
     b: S.b.map((b) => ({ id: b.id, k: b.k, x: b.x, y: b.y, w: b.w, h: b.h, done: b.done, prog: b.prog, work: b.work, need: b.need, got: b.got, store: b.store, workers: b.workers,
-      prio: b.prio, stopped: b.stopped, cyc: b.cyc, happy: b.happy, hungry: b.hungry, unhappy: b.unhappy, allow: b.allow, orders: b.orders, stage: b.stage, halt: b.halt || 0 })),
+      prio: b.prio, stopped: b.stopped, cyc: b.cyc, face: b.face ?? null, happy: b.happy, hungry: b.hungry, unhappy: b.unhappy, allow: b.allow, orders: b.orders, stage: b.stage, halt: b.halt || 0 })),
     c: S.c.filter((c) => c.st !== 'arrive').map((c) => ({ id: c.id, home: c.home, job: c.job })),
     cam: { x: cam.x, y: cam.y, z: cam.z },
     cam3: V3 ? { tx: V3.cam.tx, tz: V3.cam.tz, dist: V3.cam.dist, az: V3.cam.azT } : null,
@@ -1960,7 +1978,7 @@ function load() {
   TER = d.ter.split('');
   for (let i = 0; i < N; i++) road[i] = d.road.charCodeAt(i) === 49 ? 1 : 0;
   S = { v: 1, t: d.t, money: d.money, chapter: d.chapter, castle: d.castle || 0, happy: d.happy, nid: d.nid, stats: d.stats || { today: { made: {}, used: {} }, yday: { made: {}, used: {} }, tiles: 0 },
-    seen: d.seen || {}, sold: d.sold || 0, arrivals: [], b: [], c: [], koi: koiFix(d.koi) };
+    seen: d.seen || {}, sold: d.sold || 0, arrivals: [], b: [], c: [], koi: koiFix(d.koi), land: d.land ?? null };
   recalcMod();
   for (const o of d.b) { const b = { ...o, inbound: {}, reserved: {}, workers: [] }; S.b.push(b); }
   refreshWorld();
@@ -1975,6 +1993,7 @@ function load() {
   terrainDirty = true;
   assignJobs(false);
   const hl = hourOf(); if (hl >= 5 && hl < 18) for (const c of S.c) if (c.job) goWork(c);
+  const fixed = rescueTown(); if (fixed.length) { save(); setTimeout(() => fixed.forEach((m, i) => setTimeout(() => toast(m), i * 3200)), 2600); }
   return true;
 }
 
@@ -2286,6 +2305,40 @@ function onHour(hh) {
   }
   if (h === 0) daily();
 }
+/* Keep a town playable whatever happened to it (also repairs saves that got stuck before these rules):
+   there is always a finished warehouse and carpenter hut, and a nearly empty town gets settlers. */
+function freeSpotNear(k, from) {
+  const d = DEF[k], [fx, fy] = from; let best = null, bd = 1e9;
+  for (let y = 0; y + d.h <= H; y++) for (let x = 0; x + d.w <= W; x++) {
+    if (!canPlace(k, x, y, true).ok) continue;
+    const fake = { k, x, y, w: d.w, h: d.h }, dd = Math.hypot(x + d.w / 2 - fx, y + d.h / 2 - fy) + (entrances(fake).length ? 0 : 40);
+    if (dd < bd) { bd = dd; best = [x, y]; }
+  }
+  return best;
+}
+function ensureBuilding(k) {
+  if (S.b.some((b) => b.k === k && b.done)) return null;
+  let b = S.b.find((x) => x.k === k && !x.done);
+  if (b) { b.done = true; b.prog = b.work; b.need = {}; b.got = {}; b.inbound = {}; return b; }
+  const anchor = S.b.find((x) => x.done && (x.k === 'warehouse' || x.k === 'office')) || S.b.find((x) => x.done && resOf(x));
+  const spot = freeSpotNear(k, anchor ? center(anchor) : tilePt(GATE)); if (!spot) return null;
+  b = mkB(k, spot[0], spot[1], true);
+  for (let yy = b.y; yy < b.y + b.h; yy++) for (let xx = b.x; xx < b.x + b.w; xx++) if (TER[idx(xx, yy)] === 'f') TER[idx(xx, yy)] = '.';
+  S.b.push(b); return b;
+}
+function rescueTown() {
+  const msgs = [];
+  const wh = ensureBuilding('warehouse');
+  if (wh) { addTo(wh.store, 'wood', 30); addTo(wh.store, 'stone', 12); addTo(wh.store, 'rice', Math.max(60, S.c.length * 3)); msgs.push('蔵がひとつもなかったので、殿の計らいで蔵を建て、材木と米を届けてもらった'); }
+  if (ensureBuilding('office')) msgs.push('普請小屋がなかったので、源兵衛が急ぎ建ててくれた');
+  if (wh || msgs.length) { refreshWorld(); assignJobs(false); terrainDirty = true; }
+  if (S.c.length + S.arrivals.length < 6) {
+    let vac = 0; for (const b of S.b) if (b.done && resOf(b) && gateConnected(b)) vac += resOf(b) - residents(b);
+    const n = Math.min(8 - S.c.length - S.arrivals.length, vac);
+    if (n > 0) { for (let i = 0; i < n; i++) S.arrivals.push(S.t + 0.4 + i * 0.5); S.arrivals.sort((a, b) => a - b); msgs.push(`人が減った町に、流れ者が${n}人やってきた`); }
+  }
+  return msgs;
+}
 function planImmigration() {
   let vac = 0;
   for (const b of S.b) if (b.done && resOf(b)) vac += resOf(b) - residents(b);
@@ -2316,6 +2369,7 @@ function tonyaBuy() {
   }
 }
 function daily() {
+  for (const m of rescueTown()) toast(m);
   const houses = S.b.filter((b) => b.done && resOf(b));
   const feeders = S.b.filter((b) => b.done && (b.k === 'warehouse' || (b.k === 'market' && b.workers.length && !(b.halt > 0))));
   const baths = S.b.filter((b) => b.done && b.k === 'bath' && b.workers.length && !(b.halt > 0));
@@ -2350,7 +2404,8 @@ function daily() {
   }
   S.happy = tot ? Math.round(sum / tot) : S.happy;
   let left = 0;
-  for (const [h, n] of leave) { const cs = S.c.filter((c) => c.home === h.id).slice(0, n); cs.forEach(removeCitizen); left += cs.length; }
+  const FLOOR = 8;   /* people never all leave: a town with nobody in it cannot recover */
+  for (const [h, n] of leave) { const cs = S.c.filter((c) => c.home === h.id).slice(0, Math.min(n, Math.max(0, S.c.length - FLOOR))); cs.forEach(removeCitizen); left += cs.length; }
   if (left) toast(`食べ物や暮らしに困り、${left}人が町を去った`);
   S.stats.yday = S.stats.today; S.stats.today = { made: {}, used: {} };
   const d = dayIdx();
@@ -2375,7 +2430,22 @@ function tick(dtH) {
 }
 
 /* ======================= actions ======================= */
-function canPlace(k, x, y) {
+/* land expansion: a new town starts on the west bank; the east opens as the story or the lord's level advances.
+   Saves from before this rule have no S.land and keep the whole map open. */
+const LANDS = [
+  null,
+  { name: '東の岩場', cond: '第二章か領主Lv4', ok: () => S.chapter >= 2 || S.koi.lv >= 4, x: 27, y: 6 },
+  { name: '東の森と野', cond: '第三章か領主Lv7', ok: () => S.chapter >= 3 || S.koi.lv >= 7, x: 27, y: 22 },
+];
+const landZone = (x, y) => (x >= 23 ? (y <= 12 ? 1 : 2) : 0);
+const landLocked = (x, y) => !!S && S.land != null && landZone(x, y) > S.land;
+function landCheck() {
+  if (!S || S.land == null) return;
+  let opened = false;
+  while (S.land < LANDS.length - 1 && LANDS[S.land + 1].ok()) { S.land++; opened = true; toast(`新しい土地「${LANDS[S.land].name}」が開けた！`); sfx.lvup(); }
+  if (opened) { terrainDirty = true; if (V3) V3.resetLabels(); save(); }
+}
+function canPlace(k, x, y, free) {
   const d = DEF[k];
   if (x < 0 || y < 0 || x + d.w > W || y + d.h > H) return { ok: false, why: '地図の外です' };
   for (let yy = y; yy < y + d.h; yy++) for (let xx = x; xx < x + d.w; xx++) {
@@ -2385,6 +2455,7 @@ function canPlace(k, x, y) {
     if (t === 'w') return { ok: false, why: '水の上には建てられません' };
     if (t === 'r') return { ok: false, why: '岩場には建てられません' };
     if (t === 'h') return { ok: false, why: '城山には城しか建てられません' };
+    if (landLocked(xx, yy)) { const L = LANDS[landZone(xx, yy)]; return { ok: false, why: `まだ開けていない土地です（${L.cond}で開けます）` }; }
   }
   const fake = { k, x, y, w: d.w, h: d.h };
   if (d.need === 'forest' && resFactor(fake) < 0.3) return { ok: false, why: 'まわり3マスに森が少なすぎます' };
@@ -2392,20 +2463,20 @@ function canPlace(k, x, y) {
   if (d.need === 'clay' && resFactor(fake) < 0.25) return { ok: false, why: '粘土の土地（赤茶色）が足りません' };
   if (d.need === 'water1' && resFactor(fake) < 0.3) return { ok: false, why: '水辺に接していません' };
   if (d.need === 'water3') { const [cx, cy] = center(fake); let ok = false; for (let yy = Math.floor(cy - 4.5); yy <= cy + 4.5 && !ok; yy++) for (let xx = Math.floor(cx - 4.5); xx <= cx + 4.5; xx++) if (inb(xx, yy) && TER[idx(xx, yy)] === 'w' && Math.max(Math.abs(xx + 0.5 - cx), Math.abs(yy + 0.5 - cy)) <= 1.5 + 3) { ok = true; break; } if (!ok) return { ok: false, why: '川や池から3マス以内に作ってください' }; }
-  if (S.money < d.money) return { ok: false, why: `お金が足りません（${d.money}両）` };
+  if (!free && S.money < d.money) return { ok: false, why: `お金が足りません（${d.money}両）` };
   const ent = entrances(fake);
   return { ok: true, warn: ent.length ? '' : '道に接していません。あとで道をつないでください' };
 }
-function placeBuilding(k, x, y) {
+function placeBuilding(k, x, y, face = null) {
   const r = canPlace(k, x, y); if (!r.ok) return false;
   const d = DEF[k];
   S.money -= d.money;
   for (let yy = y; yy < y + d.h; yy++) for (let xx = x; xx < x + d.w; xx++) if (TER[idx(xx, yy)] === 'f') TER[idx(xx, yy)] = '.';
-  const b = mkB(k, x, y, false); S.b.push(b); refreshWorld();
+  const b = mkB(k, x, y, false); b.face = face; S.b.push(b); refreshWorld();
   sfx.place(); save();
   return true;
 }
-function roadTileOk(i) { const t = TER[i]; return occ[i] < 0 && t !== 'r' && t !== 'h'; }
+function roadTileOk(i) { const t = TER[i]; return occ[i] < 0 && t !== 'r' && t !== 'h' && !landLocked(i % W, (i / W) | 0); }
 function lPath(a, b) {
   const ax = a % W, ay = (a / W) | 0, bx = b % W, by = (b / W) | 0;
   const make = (hFirst) => {
@@ -2425,8 +2496,10 @@ function placeRoad(tiles) {
   for (const i of tiles) { road[i] = 1; if (TER[i] === 'f') TER[i] = '.'; }
   refreshWorld(); sfx.place(); save(); return true;
 }
+const LAST_ONE = { warehouse: '最後の蔵は取りこわせません（品物の置き場がなくなります）', office: '最後の普請小屋は取りこわせません（普請ができなくなります）' };
 function demolish(b) {
-  if (b.k === 'castle' && b.done) return;
+  if (b.k === 'castle' && b.done) return false;
+  if (LAST_ONE[b.k] && b.done && S.b.filter((x) => x.k === b.k && x.done).length <= 1) { toast(LAST_ONE[b.k]); return false; }
   for (const c of S.c.slice()) {
     if (c.home === b.id) removeCitizen(c);
     else if (c.job === b.id) unassign(c);
@@ -2435,6 +2508,7 @@ function demolish(b) {
   }
   S.b = S.b.filter((x) => x !== b);
   refreshWorld(); assignJobs(false); sfx.remove(); save();
+  return true;
 }
 function removeRoad(i) { if (i === GATE) return false; road[i] = 0; refreshWorld(); sfx.remove(); save(); return true; }
 function startCastleStage() {
@@ -2459,7 +2533,7 @@ const sfx = (() => {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       master = ac.createGain(); master.gain.value = 0.28; master.connect(ac.destination);
       smp = ac.createGain(); smp.gain.value = 0.9; smp.connect(ac.destination);
-      ambG = ac.createGain(); ambG.gain.value = 0.3; ambG.connect(ac.destination);
+      ambG = ac.createGain(); ambG.gain.value = 0.17; ambG.connect(ac.destination);
       decodeAll();
     } catch (e) { ac = null; }
   };
@@ -2470,12 +2544,22 @@ const sfx = (() => {
     if (s === 0 && e === d.length - 1) return b;
     const n = Math.max(1, e - s + 1), o = ac.createBuffer(1, n, b.sampleRate); o.getChannelData(0).set(d.subarray(s, s + n)); return o;
   }
+  /* ambience loops: fold the last 1.6 s back over the start with an equal-power crossfade so the loop point is seamless */
+  function seamless(b) {
+    const X = Math.min(Math.floor(b.sampleRate * 1.6), Math.floor(b.length / 3)), n = b.length - X, o = ac.createBuffer(b.numberOfChannels, n, b.sampleRate);
+    for (let ch = 0; ch < b.numberOfChannels; ch++) {
+      const d = b.getChannelData(ch), out = o.getChannelData(ch); out.set(d.subarray(0, n));
+      for (let i = 0; i < X; i++) { const t = i / X; out[i] = d[i] * Math.sin(t * Math.PI / 2) + d[n + i] * Math.cos(t * Math.PI / 2); }
+    }
+    return o;
+  }
+  const AMB_VOL = { amb_garden: 0.55, amb_cicada: 0.6, amb_night: 0.62, amb_winter: 0.62, amb_festival: 0.8 };
   function decodeAll() {
     if (decoding || typeof SE_B64 === 'undefined' || !ac) return; decoding = true;
     const keys = Object.keys(SE_B64); let i = 0;
     const next = () => {
       if (i >= keys.length) return;
-      const k = keys[i++]; let done = false; const fin = (b) => { if (done) return; done = true; if (b) buf[k] = trim(b); setTimeout(next, 0); };
+      const k = keys[i++]; let done = false; const fin = (b) => { if (done) return; done = true; if (b) buf[k] = k.startsWith('amb_') ? seamless(b) : trim(b); setTimeout(next, 0); };
       try {
         const s = atob(SE_B64[k]), u = new Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j);
         const p = ac.decodeAudioData(u.buffer, fin, () => fin(null)); if (p && p.catch) p.catch(() => fin(null));
@@ -2519,7 +2603,7 @@ const sfx = (() => {
     amb = { k, src: null, g: null };
     if (!k) return;
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf[k]; s.loop = true;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1, t + 2.5); s.connect(g); g.connect(ambG); s.start(t); amb.src = s; amb.g = g;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(AMB_VOL[k] || 0.6, t + 2.5); s.connect(g); g.connect(ambG); s.start(t); amb.src = s; amb.g = g;
   }
   /* opening theme (OP_MUSIC_B64): decoded once into a buffer and played on the AudioContext clock, so the opening can follow it exactly */
   const mus = { buf: null, loading: null, src: null, g: null, t0: 0 };
@@ -2634,6 +2718,7 @@ function buildTerrain() {
       for (let k = 0; k < 2; k++) { const px = X + P * (0.3 + 0.4 * k), py = Y + P * (0.45 + 0.2 * hh(x, y, k)), r = P * 0.2; g.beginPath(); g.moveTo(px - r, py + r * 0.6); g.lineTo(px - r * 0.5, py - r * 0.7); g.lineTo(px + r * 0.4, py - r * 0.8); g.lineTo(px + r, py + r * 0.6); g.closePath(); g.fill(); g.stroke(); }
     } else if (t === 'c') { g.fillStyle = 'rgba(140,80,40,.35)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(X + hh(x, y, k) * P, Y + hh(y, x, k + 7) * P, 1.6, 0, 7); g.fill(); } }
   }
+  g.fillStyle = 'rgba(70,62,52,.45)'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (landLocked(x, y)) g.fillRect(x * P, y * P, P, P);
   const hx = CASTLE.x * P, hy = CASTLE.y * P, hw = CASTLE.w * P, hh2 = CASTLE.h * P;
   g.strokeStyle = 'rgba(110,90,50,.5)'; g.lineWidth = 1.5;
   for (let k = 0; k < 3; k++) { const m = 4 + k * 12; g.beginPath(); g.roundRect ? g.roundRect(hx + m, hy + m, hw - 2 * m, hh2 - 2 * m, 18 - k * 4) : g.rect(hx + m, hy + m, hw - 2 * m, hh2 - 2 * m); g.stroke(); }
@@ -2798,7 +2883,7 @@ function drawOverlay(s, t) {
   const rangeOf = (k) => (DEF[k] ? DEF[k].feedR || DEF[k].svcR || (DEF[k].need === 'forest' ? 3 : 0) : 0);
   if (mode && mode.type === 'build') {
     const d = DEF[mode.k], fake = { k: mode.k, x: mode.x, y: mode.y, w: d.w, h: d.h };
-    const r = canPlace(mode.k, mode.x, mode.y);
+    const r = placeCheck(mode);
     const rg = rangeOf(mode.k); if (rg) circle(fake, rg, 'rgba(47,79,111,.9)');
     if (mode.k === 'house' || mode.k === 'machiya') for (const b of S.b) if (b.done && (b.k === 'market' || b.k === 'warehouse')) circle(b, DEF[b.k].feedR, 'rgba(88,115,58,.9)');
     ctx.fillStyle = r.ok ? 'rgba(88,115,58,.35)' : 'rgba(178,60,42,.35)'; ctx.fillRect(sx(mode.x), sy(mode.y), d.w * s, d.h * s);
@@ -2859,14 +2944,14 @@ function make3D() {
   const scene = new T.Scene();
   const bg = new T.Color(0xe6dcc6); scene.background = bg;
   // 2.5D: fixed quarter view with an orthographic camera and banded (toon) shading
-  const camera = new T.OrthographicCamera(-10, 10, 10, -10, 0.1, 400);
+  const camera = new T.OrthographicCamera(-10, 10, 10, -10, 30, 160);
   const gradTex = new T.DataTexture(new Uint8Array([110, 168, 222]), 3, 1, T.LuminanceFormat);
   gradTex.minFilter = gradTex.magFilter = T.NearestFilter; gradTex.generateMipmaps = false; gradTex.needsUpdate = true;
   const TM = (o) => new T.MeshToonMaterial({ gradientMap: gradTex, ...o });
   const hemi = new T.HemisphereLight(0xfff4e0, 0x5a4a32, 0.6); scene.add(hemi);
   const sun = new T.DirectionalLight(0xfff0d0, 0.95); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  const scam = sun.shadow.camera; scam.left = -24; scam.right = 24; scam.top = 24; scam.bottom = -24; scam.near = 1; scam.far = 150; scam.updateProjectionMatrix();
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+  const scam = sun.shadow.camera; scam.left = -24; scam.right = 24; scam.top = 24; scam.bottom = -24; scam.near = 5; scam.far = 110; scam.updateProjectionMatrix();
+  sun.shadow.bias = -0.0025; sun.shadow.normalBias = 0.08;
   scene.add(sun); scene.add(sun.target); sun.target.position.set(W / 2, 0, H / 2);
   const terr = new T.Group(), bldRoot = new T.Group(), labelRoot = new T.Group(), fxRoot = new T.Group();
   scene.add(terr, bldRoot, labelRoot, fxRoot);
@@ -3165,6 +3250,7 @@ function make3D() {
     return { top };
   }
   function faceAngle(b) {
+    if (b.k !== 'castle' && b.face != null) return FACE_ANG[b.face];
     if (b.k === 'castle' || !b._ent || !b._ent.length) return 0;
     let ax = 0, az = 0; const cx = b.x + b.w / 2, cz = b.y + b.h / 2;
     for (const i of b._ent) { ax += (i % W) + 0.5 - cx; az += ((i / W) | 0) + 0.5 - cz; }
@@ -3205,6 +3291,7 @@ function make3D() {
   let lastSeason = -1;
   const hh = (x, y, s = 0) => { let n = (x * 73856093 ^ y * 19349663 ^ s * 83492791) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   function clearGroup(g) { while (g.children.length) { const c = g.children.pop(); if (c.geometry && !c.userData.shared) c.geometry.dispose(); } }
+  const LOCKC = new T.Color('#6a6258');
   function buildTerrain3() {
     clearGroup(terr);
     const se = season();
@@ -3222,7 +3309,7 @@ function make3D() {
         wuv.push(x, y, x, y + 1, x + 1, y + 1, x, y, x + 1, y + 1, x + 1, y);
         continue;
       }
-      tmpC.set(base[t] || base['.']); tmpC.offsetHSL(0, 0, (hh(x, y) - 0.5) * 0.03);
+      tmpC.set(base[t] || base['.']); tmpC.offsetHSL(0, 0, (hh(x, y) - 0.5) * 0.03); if (landLocked(x, y)) tmpC.lerp(LOCKC, 0.55);
       quad(x, y, x + 1, y + 1, 0, tmpC.clone());
       if (isW(x, y - 1)) wall(x, y, x + 1, y, 0, -0.16, bank);
       if (isW(x, y + 1)) wall(x, y + 1, x + 1, y + 1, 0, -0.16, bank);
@@ -3283,8 +3370,8 @@ function make3D() {
   const headM = new T.InstancedMesh(new T.SphereGeometry(0.042, 8, 6), TM({ color: 0xf1dcc0 }), MAXA);
   const hatM = new T.InstancedMesh(new T.ConeGeometry(0.075, 0.05, 10), TM({ color: 0xc9a964 }), MAXA);
   const carryM = new T.InstancedMesh(G.box, TM({ color: 0xffffff }), MAXA);
+  for (const m of [bodyM, carryM]) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(MAXA * 3).fill(1), 3);
   for (const m of [bodyM, headM, hatM, carryM]) { m.count = 0; m.castShadow = true; m.frustumCulled = false; scene.add(m); }
-  bodyM.setColorAt(0, tmpC.set('#ffffff')); carryM.setColorAt(0, tmpC.set('#ffffff'));
   const ROLE = { b: new T.Color('#c84a38'), p: new T.Color('#9a6a3a'), a: new T.Color('#a39a8c'), c: new T.Color('#4a76a3') };
   const dummy = new T.Object3D();
   function updateAgents(t) {
@@ -3295,11 +3382,12 @@ function make3D() {
       const ang = Math.atan2(wp[0] - c.x, wp[1] - c.y);
       const bob = Math.abs(Math.sin(t * 0.014 + c.id)) * 0.025;
       const role = c.task ? (c.task.type === 'build' ? 'b' : 'p') : c.st === 'arrive' ? 'a' : 'c';
-      dummy.position.set(c.x, 0.085 + bob, c.y); dummy.rotation.set(0, ang, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+      const K = 1.35;   /* a little larger than life so people read at the default zoom on tablets */
+      dummy.position.set(c.x, 0.085 * K + bob, c.y); dummy.rotation.set(0, ang, 0); dummy.scale.set(K, K, K); dummy.updateMatrix();
       bodyM.setMatrixAt(n, dummy.matrix); bodyM.setColorAt(n, ROLE[role]);
-      dummy.position.y = 0.21 + bob; dummy.updateMatrix(); headM.setMatrixAt(n, dummy.matrix);
-      dummy.position.y = 0.255 + bob; dummy.updateMatrix(); hatM.setMatrixAt(n, dummy.matrix);
-      if (c.carry) { dummy.position.set(c.x, 0.33 + bob, c.y); dummy.scale.set(0.12, 0.08, 0.12); dummy.updateMatrix(); carryM.setMatrixAt(nc, dummy.matrix); carryM.setColorAt(nc, tmpC.set(GOODS[c.carry.g].col)); nc++; }
+      dummy.position.y = 0.21 * K + bob; dummy.updateMatrix(); headM.setMatrixAt(n, dummy.matrix);
+      dummy.position.y = 0.255 * K + bob; dummy.updateMatrix(); hatM.setMatrixAt(n, dummy.matrix);
+      if (c.carry) { dummy.position.set(c.x, 0.33 * K + bob, c.y); dummy.scale.set(0.12 * K, 0.08 * K, 0.12 * K); dummy.updateMatrix(); carryM.setMatrixAt(nc, dummy.matrix); carryM.setColorAt(nc, tmpC.set(GOODS[c.carry.g].col)); nc++; }
       n++;
     }
     bodyM.count = headM.count = hatM.count = n; carryM.count = nc;
@@ -3315,19 +3403,19 @@ function make3D() {
       c.width = c.height = 64; g.fillStyle = text === '冬' ? '#6b7c8f' : '#b23c2a'; g.beginPath(); g.arc(32, 32, 28, 0, 7); g.fill();
       g.strokeStyle = '#fbf4e6'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fbf4e6'; g.font = '900 34px "Zen Kaku Gothic New",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 32, 34);
     } else {
-      const fs = 40; g.font = `800 ${fs}px "Shippori Mincho B1","Hiragino Mincho ProN",serif`;
-      const w = Math.ceil(g.measureText(text).width) + 28; c.width = w; c.height = 60;
-      g.font = `800 ${fs}px "Shippori Mincho B1","Hiragino Mincho ProN",serif`;
-      g.fillStyle = 'rgba(250,246,235,.94)'; g.fillRect(2, 2, w - 4, 56); g.strokeStyle = 'rgba(43,38,34,.8)'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, 56);
-      g.fillStyle = '#2b2622'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 32);
+      const lines = String(text).split('\n'), fonts = lines.map((_, i) => `800 ${i ? 28 : 40}px "Shippori Mincho B1","Hiragino Mincho ProN",serif`);
+      const w = Math.ceil(Math.max(...lines.map((l, i) => { g.font = fonts[i]; return g.measureText(l).width; }))) + 28, hgt = 60 + (lines.length - 1) * 38; c.width = w; c.height = hgt;
+      g.fillStyle = 'rgba(250,246,235,.94)'; g.fillRect(2, 2, w - 4, hgt - 4); g.strokeStyle = 'rgba(43,38,34,.8)'; g.lineWidth = 3; g.strokeRect(2, 2, w - 4, hgt - 4);
+      g.fillStyle = '#2b2622'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      lines.forEach((l, i) => { g.font = fonts[i]; g.fillStyle = i ? '#7a4a30' : '#2b2622'; g.fillText(l, w / 2, i ? 72 + (i - 1) * 38 : 32); });
     }
     const tex = new T.CanvasTexture(c); tex.minFilter = T.LinearFilter;
-    o = { tex, aspect: c.width / c.height }; texCache.set(key, o); return o;
+    o = { tex, aspect: c.width / c.height, lines: c.height / 60 }; texCache.set(key, o); return o;
   }
   function sprite(text, warn) {
     const o = labelTex(text, warn);
     const sp = new T.Sprite(new T.SpriteMaterial({ map: o.tex, depthTest: false, transparent: true }));
-    sp.renderOrder = warn ? 21 : 20; sp.userData.aspect = o.aspect; return sp;
+    sp.renderOrder = warn ? 21 : 20; sp.userData.aspect = o.aspect; sp.userData.lines = o.lines || 1; return sp;
   }
   const labs = new Map();
   const staticLabs = [];
@@ -3350,13 +3438,15 @@ function make3D() {
     for (const [id, o] of labs) if (!seen.has(id)) { if (o.sp) labelRoot.remove(o.sp); if (o.wsp) labelRoot.remove(o.wsp); labs.delete(id); }
     const hasCastle = S.b.some((b) => b.k === 'castle');
     for (const L of staticLabs) {
-      L.sp.visible = showL && (L.kind !== 'hill' || !hasCastle);
-      const s = cam3.dist * 0.04; L.sp.scale.set(s * L.sp.userData.aspect, s, 1);
+      L.sp.visible = showL && (L.kind !== 'hill' || !hasCastle) && (!L.kind.startsWith('land') || landLocked(Math.round(L.sp.position.x), Math.round(L.sp.position.z)));
+      const s = cam3.dist * 0.04 * (L.sp.userData.lines || 1); L.sp.scale.set(s * L.sp.userData.aspect, s, 1);
     }
   }
   function addStatic(text, x, y, z, kind) { const sp = sprite(text, false); sp.position.set(x, y, z); labelRoot.add(sp); staticLabs.push({ sp, kind }); }
   addStatic('城山', CASTLE.x + 2, HILL + 0.4, CASTLE.y + 2, 'hill');
   addStatic('← 街道', 0.9, 0.45, 20.5, 'gate');
+  const landLabel = (z) => `未開の地「${LANDS[z].name}」\n${LANDS[z].cond}で開ける`;
+  for (let z = 1; z < LANDS.length; z++) addStatic(landLabel(z), LANDS[z].x, 0.6, LANDS[z].y, 'land' + z);
 
   /* ---- smoke ---- */
   const smokeTex = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(240,236,228,.9)'); gr.addColorStop(1, 'rgba(240,236,228,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
@@ -3409,7 +3499,7 @@ function make3D() {
     for (const o of rings) { o.rm.visible = o.dm.visible = false; }
     let ri = 0;
     if (mode && mode.type === 'build') {
-      const d = DEF[mode.k], r = canPlace(mode.k, mode.x, mode.y);
+      const d = DEF[mode.k], r = placeCheck(mode);
       const cx = mode.x + d.w / 2, cz = mode.y + d.h / 2;
       ghost.visible = ghostEdge.visible = true; ghostMat.color.set(r.ok ? 0x58733a : 0xb23c2a);
       ghost.position.set(cx, 0.3, cz); ghost.scale.set(d.w * 0.98, 0.6, d.h * 0.98);
@@ -3523,7 +3613,7 @@ function make3D() {
       }
       const g = groundAt(px, py); return g ? [Math.floor(g[0]), Math.floor(g[1])] : null;
     },
-    resetLabels() { for (const [, o] of labs) { if (o.sp) labelRoot.remove(o.sp); if (o.wsp) labelRoot.remove(o.wsp); } labs.clear(); for (const L of staticLabs) labelRoot.remove(L.sp); texCache.clear(); const old = staticLabs.splice(0); for (const L of old) addStatic(L.kind === 'hill' ? '城山' : '← 街道', L.sp.position.x, L.sp.position.y, L.sp.position.z, L.kind); },
+    resetLabels() { for (const [, o] of labs) { if (o.sp) labelRoot.remove(o.sp); if (o.wsp) labelRoot.remove(o.wsp); } labs.clear(); for (const L of staticLabs) labelRoot.remove(L.sp); texCache.clear(); const old = staticLabs.splice(0); for (const L of old) addStatic(L.kind === 'hill' ? '城山' : L.kind === 'gate' ? '← 街道' : landLabel(Number(L.kind.slice(4))), L.sp.position.x, L.sp.position.y, L.sp.position.z, L.kind); },
     reset() { for (const [, o] of bobj) disposeGroup(o.grp); bobj.clear(); for (const [, o] of labs) { if (o.sp) labelRoot.remove(o.sp); if (o.wsp) labelRoot.remove(o.wsp); } labs.clear(); lastSeason = -1; },
     render(t, dt) {
       if (!S || CW < 10) return;
@@ -3559,7 +3649,10 @@ function renderTop() {
   setText('dDate', dateStr()); setText('dTime', timeStr());
   setText('sMoney', fmt(S.money)); setText('sPop', String(S.c.length)); setText('sHappy', String(S.happy));
   setText('sKoban', fmt(S.koi.koban)); setText('sLv', String(S.koi.lv)); $('sXp').style.width = `${Math.min(100, S.koi.xp / xpNeed(S.koi.lv) * 100)}%`;
-  renderSec();
+  renderSec(); landCheck();
+  { const SB = ['wood', 'log', 'stone', 'rice', 'fish', 'clay', 'tile', 'sake'], h = SB.filter((g) => ['wood', 'log', 'stone', 'rice', 'fish'].includes(g) || stockAll(g) > 0.5)
+      .map((g) => { const n = Math.floor(stockAll(g)); return `<span class="${n < 5 && ['wood', 'stone', 'rice'].includes(g) ? 'low' : ''}"><i style="background:${GOODS[g].col}"></i>${GOODS[g].name} ${fmt(n)}</span>`; }).join('');
+    const el = $('stockBar'); if (el && el._h !== h) { el._h = h; el.innerHTML = h; } }
   $('sHappy').classList.toggle('bad', S.happy < 40);
   const fd = Math.floor(foodDays()); setText('sFood', `${fd > 99 ? '99+' : fd}日`); $('sFood').classList.toggle('bad', fd < 6);
   const ch = CHAPTERS[S.chapter];
@@ -3635,10 +3728,46 @@ function openBuildMenu() {
   openSheet(render(), { short: true });
   $('sheet').dataset.render = 'build';
 }
+/* building facing: null = front turns to the road by itself, 0..3 = south, east, north, west */
+const FACE_ANG = [0, Math.PI / 2, Math.PI, -Math.PI / 2], FACE_N = ['南', '東', '北', '西'];
+const faceName = (f) => (f == null ? '道の方（自動）' : FACE_N[f] + '向き');
+const nextFace = (f) => (f == null ? 0 : f === 3 ? null : f + 1);
+/* placement check for the current mode; moving a building ignores its own footprint and costs nothing */
+function placeCheck(m) {
+  if (!m.move) return canPlace(m.k, m.x, m.y);
+  const b = B(m.move); if (!b) return { ok: false, why: '建物が見つかりません' };
+  const saved = [];
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) { const i = idx(x, y); saved.push([i, occ[i]]); occ[i] = -1; }
+  const r = canPlace(m.k, m.x, m.y, true);
+  for (const [i, v] of saved) occ[i] = v;
+  return r;
+}
+function startMove(b) {
+  closeSheet();
+  mode = { type: 'build', k: b.k, x: b.x, y: b.y, move: b.id, face: b.face ?? null };
+  setTool('tBuild'); updatePlacebar();
+}
+function moveBuilding(b, x, y, face) {
+  const r = placeCheck({ k: b.k, x, y, move: b.id }); if (!r.ok) return false;
+  for (const c of S.c) {
+    const involved = c.home === b.id || c.job === b.id || c.at === b.id || (c.task && (c.task.src === b.id || c.task.dst === b.id || c.task.site === b.id));
+    if (!involved) continue;
+    if (c.task) cancelTask(c);
+    const h = B(c.home); c.path = null;
+    if (h && h !== b) { c.at = h.id; [c.x, c.y] = center(h); } else c.at = b.id;
+    c.st = 'home';
+  }
+  b.x = x; b.y = y; b.face = face; b.inbound = {}; b.reserved = {};
+  for (let yy = y; yy < y + b.h; yy++) for (let xx = x; xx < x + b.w; xx++) if (TER[idx(xx, yy)] === 'f') TER[idx(xx, yy)] = '.';
+  for (const c of S.c) if (c.at === b.id) [c.x, c.y] = center(b);
+  refreshWorld(); assignJobs(false); terrainDirty = true;
+  const hl = hourOf(); if (hl >= 5 && hl < 18) for (const c of S.c) if (c.job && c.st === 'home') goWork(c);
+  sfx.place(); save(); return true;
+}
 function startBuild(k) {
   closeSheet();
   const d = DEF[k];
-  mode = { type: 'build', k, x: Math.round(cam.x - d.w / 2), y: Math.round(cam.y - d.h / 2) };
+  mode = { type: 'build', k, x: Math.round(cam.x - d.w / 2), y: Math.round(cam.y - d.h / 2), face: null };
   setTool('tBuild'); updatePlacebar();
 }
 function updatePlacebar() {
@@ -3647,11 +3776,12 @@ function updatePlacebar() {
   pb.hidden = false;
   const ok = $('pbOk'), T = $('pbT'), Sx = $('pbS');
   Sx.className = '';
+  $('pbRot').hidden = mode.type !== 'build';
   if (mode.type === 'build') {
-    const d = DEF[mode.k], r = canPlace(mode.k, mode.x, mode.y);
-    T.textContent = `${d.name}：${costStr(d.cost, d.money)}`;
-    Sx.textContent = r.ok ? (r.warn || '地図をタップして場所を動かし、決定を押す') : r.why; if (!r.ok || r.warn) Sx.className = 'bad';
-    ok.disabled = !r.ok; ok.textContent = '建てる';
+    const d = DEF[mode.k], r = placeCheck(mode);
+    T.textContent = mode.move ? `${d.name}を移す（無料）・${faceName(mode.face)}` : `${d.name}：${costStr(d.cost, d.money)}・${faceName(mode.face)}`;
+    Sx.textContent = r.ok ? (r.warn || '建物をドラッグするか地図をタップして動かし、決定を押す') : r.why; if (!r.ok || r.warn) Sx.className = 'bad';
+    ok.disabled = !r.ok; ok.textContent = mode.move ? '移す' : '建てる';
   } else if (mode.type === 'road') {
     if (mode.a === null) { T.textContent = '道を引く'; Sx.textContent = '始まりのマスをタップ'; ok.disabled = true; }
     else if (!mode.preview) { T.textContent = '道を引く'; Sx.textContent = '終わりのマスをタップ（まっすぐかL字）'; ok.disabled = true; }
@@ -3688,6 +3818,7 @@ function infoHtml(b) {
   const ic = `<div class="sh-icon" style="background:${ROOF[d.roof][d.roof === 'kura' ? 1 : 0]}">${d.ic}</div>`;
   let h = `<div class="sh-head">${ic}<div><div class="sh-kick">${b.done ? d.cat : '普請中'}</div><div class="sh-title">${d.name}</div></div><button class="sh-x" type="button" data-act="close" aria-label="閉じる">×</button></div>`;
   if (!b.done) return h + `<p class="desc">${d.desc}</p>${siteRows(b)}${prioRow(b)}${b._ent.length ? '' : '<p class="status warn">道に接していないので、材料も大工も届きません</p>'}
+    <div class="acts"><button class="btn" type="button" data-act="move">移す</button><button class="btn" type="button" data-act="turn">向きを変える<small>${faceName(b.face)}</small></button></div>
     <div class="acts"><button class="btn" type="button" data-act="demolish">取りやめる</button><button class="btn btn-shu" type="button" data-act="close">閉じる</button></div>`;
   const w = buildingWarn(b);
   const WARN = { '道': '道に接していません。道をつないでください', '止': '停止中です', '人': `働き手が足りません（${b.workers.length}/${jobsOf(b)}人）。長屋を建てて人を増やすか、優先度を上げてください`, '飢': '食べ物が届いていません。市（9マス）か蔵（6マス）の範囲に入れてください', '冬': '冬のあいだは休んでいます', '材': '材料が足りず止まっています', '満': '作った品がたまって止まっています。人足の手が足りません。蔵を建てると人足が増えます', '害': `災いの後始末で止まっています（あと${b.halt}日ほど）` };
@@ -3715,6 +3846,7 @@ function infoHtml(b) {
   if (b.k === 'market') h += `<div class="sec">並べる品</div><div class="acts">${['rice', 'fish', 'sake'].map((g) => `<button class="btn ${b.allow[g] ? 'btn-ai' : ''}" type="button" data-allow="${g}">${GOODS[g].name}：${b.allow[g] ? '並べる' : '並べない'}</button>`).join('')}</div>`;
   if (b.k === 'tonya') h += tonyaHtml(b);
   if (jobsOf(b)) h += prioRow(b);
+  h += `<div class="acts"><button class="btn" type="button" data-act="move">移す</button><button class="btn" type="button" data-act="turn">向きを変える<small>${faceName(b.face)}</small></button></div>`;
   h += `<div class="acts"><button class="btn" type="button" data-act="demolish">取りこわす</button><button class="btn btn-shu" type="button" data-act="close">閉じる</button></div>`;
   return h;
 }
@@ -3812,6 +3944,8 @@ $('sheet').addEventListener('click', (e) => {
   if (act === 'save') { save(); toast('保存した'); return; }
   if (act === 'title') { save(); closeSheet(); toTitle(); return; }
   if (act === 'castle') { startCastleStage(); closeSheet(); return; }
+  if (act === 'move') { const b = B(selected); if (b && b.k !== 'castle') startMove(b); return; }
+  if (act === 'turn') { const b = B(selected); if (!b || b.k === 'castle') return; b.face = nextFace(b.face); save(); sfx.tap(); sheetFn && sheetFn(); return; }
   if (act === 'demolish') {
     const b = B(selected); if (!b) return;
     if (!t.dataset.armed) { t.dataset.armed = '1'; t.textContent = 'もう一度押すと取りこわす'; return; }
@@ -3841,9 +3975,11 @@ $('secBub').addEventListener('click', () => { sfx.unlock(); $('secBub').hidden =
 $('evBan').addEventListener('click', () => { sfx.unlock(); if (mode) exitMode(); openEvent(); });
 $('goalBtn').addEventListener('click', () => { sfx.unlock(); if (mode) exitMode(); const ch = CHAPTERS[S.chapter]; if (ch && ch.goals.every((g) => g.ok())) { checkChapter(); return; } openGoals(); });
 $('pbNo').addEventListener('click', () => { sfx.tap(); exitMode(); });
+$('pbRot').addEventListener('click', () => { if (!mode || mode.type !== 'build') return; sfx.tap(); mode.face = nextFace(mode.face); updatePlacebar(); });
 $('pbOk').addEventListener('click', () => {
   if (!mode) return;
-  if (mode.type === 'build') { if (placeBuilding(mode.k, mode.x, mode.y)) { toast(`${DEF[mode.k].name}の普請場を置いた。人足と大工が向かう`); exitMode(); } else updatePlacebar(); return; }
+  if (mode.type === 'build' && mode.move) { const b = B(mode.move); if (b && moveBuilding(b, mode.x, mode.y, mode.face)) { toast(`${DEF[b.k].name}を移した`); exitMode(); } else updatePlacebar(); return; }
+  if (mode.type === 'build') { if (placeBuilding(mode.k, mode.x, mode.y, mode.face)) { toast(`${DEF[mode.k].name}の普請場を置いた。人足と大工が向かう`); exitMode(); } else updatePlacebar(); return; }
   if (mode.type === 'road' && mode.preview && mode.preview.ok) { const end = mode.preview.tiles[mode.preview.tiles.length - 1]; if (placeRoad(mode.preview.tiles)) { mode.a = end; mode.preview = null; updatePlacebar(); } return; }
   if (mode.type === 'remove' && mode.target) { const tg = mode.target; if (tg.b) demolish(tg.b); else removeRoad(tg.i); mode.target = null; updatePlacebar(); }
 });
@@ -3855,12 +3991,24 @@ const ptrs = new Map(); let pinch = null, dragMoved = false;
 surf.addEventListener('pointerdown', (e) => {
   sfx.unlock(); try { surf.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, btn: e.button });
-  if (ptrs.size === 1) dragMoved = false;
+  if (ptrs.size === 1) {
+    dragMoved = false;
+    if (mode && mode.type === 'build') {   /* grabbing the ghost drags it instead of panning the map */
+      const r = surf.getBoundingClientRect(), pk = VIEW.pick(e.clientX - r.left, e.clientY - r.top), d = DEF[mode.k];
+      if (pk && pk[0] >= mode.x - 1 && pk[0] <= mode.x + d.w && pk[1] >= mode.y - 1 && pk[1] <= mode.y + d.h) ptrs.get(e.pointerId).ghost = [pk[0] - mode.x, pk[1] - mode.y];
+    }
+  }
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, ang: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; dragMoved = true; }
 });
 surf.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1 && p.ghost && mode && mode.type === 'build') {
+    if (Math.hypot(p.x - p.x0, p.y - p.y0) > 4) dragMoved = true;
+    const r = surf.getBoundingClientRect(), pk = VIEW.pick(p.x - r.left, p.y - r.top), d = DEF[mode.k];
+    if (pk) { const nx = clamp(pk[0] - p.ghost[0], 0, W - d.w), ny = clamp(pk[1] - p.ghost[1], 0, H - d.h); if (nx !== mode.x || ny !== mode.y) { mode.x = nx; mode.y = ny; updatePlacebar(); } }
+    return;
+  }
   if (ptrs.size === 1) {
     if (Math.hypot(p.x - p.x0, p.y - p.y0) > 8) dragMoved = true;
     if (dragMoved) { if (p.btn === 2) VIEW.rotate(-dx * 0.008); else VIEW.pan(dx, dy); }
@@ -4040,19 +4188,23 @@ function cloudSvg(n, right) {
 }
 
 /* ======================= visual novel ======================= */
-const VN = { q: [], done: null, tm: 0, full: '', n: 0, choosing: false, replay: false, cur: null, opts: null };
+const VN = { q: [], done: null, tm: 0, full: '', n: 0, choosing: false, replay: false, cur: null, opts: null, auto: false, at: 0 };
+/* auto mode: once a line is fully shown, move on after a pause that grows with its length; choices and name entry still wait for a tap */
+function vnAutoArm() { clearTimeout(VN.at); if (!VN.auto || VN.choosing || $('vn').hidden) return; VN.at = setTimeout(() => { if (VN.auto && !VN.choosing && !VN.tm && !$('vn').hidden) vnNext(); }, 1300 + VN.full.length * 75); }
 function playScene(lines, done, opt = {}) {
   VN.q = lines.slice(); VN.done = done || null; VN.replay = !!opt.replay; VN.cur = null; VN.choosing = false;
+  VN.auto = !!SET.vnAuto; $('vnAuto').classList.toggle('on', VN.auto); $('vnAuto').setAttribute('aria-pressed', String(VN.auto));
   $('vn').hidden = false; $('vnChar').innerHTML = ''; $('vnChoices').innerHTML = ''; $('vnFace').innerHTML = '';
   vnNext();
 }
 function vnType(text) {
   clearInterval(VN.tm); VN.full = text; VN.n = 0; const p = $('vnText'); p.textContent = '';
-  VN.tm = setInterval(() => { VN.n += 2; p.textContent = VN.full.slice(0, VN.n); if (VN.n >= VN.full.length) { clearInterval(VN.tm); VN.tm = 0; $('vnChar').classList.remove('talking'); } }, 28);
+  VN.tm = setInterval(() => { VN.n += 2; p.textContent = VN.full.slice(0, VN.n); if (VN.n >= VN.full.length) { clearInterval(VN.tm); VN.tm = 0; $('vnChar').classList.remove('talking'); vnAutoArm(); } }, 28);
 }
 function vnNext() {
   if (VN.choosing) return;
-  if (VN.tm) { clearInterval(VN.tm); VN.tm = 0; $('vnText').textContent = VN.full; $('vnChar').classList.remove('talking'); return; }
+  clearTimeout(VN.at);
+  if (VN.tm) { clearInterval(VN.tm); VN.tm = 0; $('vnText').textContent = VN.full; $('vnChar').classList.remove('talking'); vnAutoArm(); return; }
   const ln = VN.q.shift();
   if (ln === undefined) { $('vn').hidden = true; const f = VN.done; VN.done = null; if (f) f(); return; }
   if (typeof ln === 'function') { ln(); vnNext(); return; }
@@ -4089,7 +4241,8 @@ function vnFx(k) {
   if (k === 'flash') { const d = document.createElement('div'); d.className = 'vn-wf'; v.appendChild(d); setTimeout(() => d.remove(), 700); sfx.slash(); }
   if (k === 'shake') { v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); sfx.hit(); }
 }
-$('vn').addEventListener('click', (e) => { if (e.target.closest('.vn-ch')) return; vnNext(); });
+$('vn').addEventListener('click', (e) => { if (e.target.closest('.vn-ch') || e.target.closest('#vnAuto')) return; vnNext(); });
+$('vnAuto').addEventListener('click', (e) => { e.stopPropagation(); sfx.tap(); VN.auto = !VN.auto; SET.vnAuto = VN.auto; saveSet(); const b = $('vnAuto'); b.classList.toggle('on', VN.auto); b.setAttribute('aria-pressed', String(VN.auto)); if (VN.auto && !VN.tm) vnAutoArm(); else clearTimeout(VN.at); });
 $('vnChoices').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); sfx.tap();
   if (b.dataset.vin) {
@@ -4109,7 +4262,7 @@ function playEp(k, n, replay) {
   const E = EPS[k];
   playScene([['nar', `― ${HEROINES[k].name} 第${n + 1}話「${E.t[n]}」 ―`, 'clear'], ...E.l[n]], () => {
     if (replay) { openMemories(); return; }
-    S.koi.ep[k] = Math.max(S.koi.ep[k], n + 1); addAff(k, 2, true); recalcMod(); save();
+    S.koi.ep[k] = Math.max(S.koi.ep[k], n + 1); addAff(k, 2, true); heroGlow(k); recalcMod(); save();
   }, { replay });
 }
 function audienceScene() {
@@ -4226,11 +4379,12 @@ function resolveEvent(win, auto) {
     S.money += m; K.koban += kb; if (D.win.ticket) K.ticket += D.win.ticket; K.evWins++; if (ev.k === 'genba') K.genbaWins++;
     gainXP(25 + K.lv * 4); addAff(K.sec, 3, true);
     txt = `${m}両・小判${kb}枚${D.win.ticket ? `・招き札${D.win.ticket}枚` : ''}を得た`;
-    toast(`${D.name}を退けた！ ${txt}`); sfx.done();
+    toast(`${D.name}を退けた！ ${txt}`); sfx.done(); K.quiet = 0;
   } else {
     txt = applyPenalty(D); K.evLoss++; gainXP(8);
-    toast(`${auto ? '対処が間に合わず、' : ''}${D.name}の被害：${txt}`); sfx.remove();
+    toast(`${auto ? '対処が間に合わず、' : ''}${D.name}の被害：${txt}`); sfx.remove(); K.quiet = S.t + 20;
   }
+  setTimeout(() => secSay(rpick(REACT[K.sec][win ? 'win' : 'lose']), 6500), auto ? 1500 : 900); if (frame) frame.lastSec = performance.now();
   save(); return txt;
 }
 function applyPenalty(D) {
@@ -4444,7 +4598,7 @@ function routeNote() {
 function openSecretary() {
   sfx.fusuma();
   const K = S.koi, k = K.sec, H = HEROINES[k], t = tierOf(K.aff[k]), ep = epAvail(k);
-  openSheet(`<div class="sec-top" style="--hc:${H.col};--hb:${H.bg}"><div class="st-pt">${heroPt(k, t >= 2 ? 'blush' : 'happy', { vb: '10 20 180 200' })}</div>
+  openSheet(`<div class="sec-top" style="--hc:${H.col};--hb:${H.bg}"><div class="st-pt">${heroPt(k, heroMood(k), { vb: '10 20 180 200' })}</div>
       <div class="st-info"><div class="sh-kick">秘書</div><div class="sh-title">${H.name}<small>${H.yomi}</small></div><div class="st-kind">${H.kind}・${H.role}</div>
         <div class="aff"><span>${TIER_N[t]}</span><em><s style="width:${K.aff[k]}%"></s></em><b>${Math.floor(K.aff[k])}</b></div>${statBars(H.st)}</div>
       <button class="sh-x" type="button" data-act="close" aria-label="閉じる">×</button></div>
@@ -4475,7 +4629,7 @@ function giveGift(k, g) {
   if (!haveGoods(G.cost) || S.money < G.money) { toast('品かお金が足りません'); return; }
   takeGoods(G.cost); S.money -= G.money; K.gift[k] = dayIdx(); closeSheet();
   const liked = HEROINES[k].like === g;
-  playScene([[k + ':' + (liked ? 'happy' : 'blush'), GIFT_RE[k][liked ? 0 : 1]]], () => { addAff(k, liked ? 8 : G.all || 3, true); save(); });
+  playScene([[k + ':' + (liked ? 'blush' : 'happy'), GIFT_RE[k][liked ? 0 : 1]]], () => { addAff(k, liked ? 8 : G.all || 3, true); if (liked) heroGlow(k, 12); save(); });
 }
 function openMemories(titleMode) {
   const K = !titleMode && S && S.koi;
@@ -4505,11 +4659,17 @@ function openLevel() {
 
 /* --- secretary widget & bubble --- */
 let secKey = '', bubT = 0;
+function heroMood(k) {
+  const K = S.koi, t = tierOf(K.aff[k]);
+  if (K.glow && K.glow.k === k && S.t < K.glow.until) return 'blush';
+  return t >= 3 ? 'blush' : t >= 2 ? 'happy' : 'normal';
+}
+function heroGlow(k, hours = 20) { S.koi.glow = { k, until: S.t + hours }; secKey = ''; }
 function renderSec(force) {
   if (!S || !S.koi) return;
-  const K = S.koi, k = K.sec, H = HEROINES[k], t = tierOf(K.aff[k]), key = k + t + (K.ep.kaede >= 3 ? 'u' : '');
-  if (force || key !== secKey) { secKey = key; $('secFace').innerHTML = heroPt(k, t >= 2 ? 'blush' : 'happy', { vb: VB_FACE }); $('secW').style.setProperty('--hb', H.bg); $('secBub').style.setProperty('--hc', H.col); }
-  setText('secName', H.name); setText('secHeart', '♥'.repeat(t) + '♡'.repeat(4 - t));
+  const K = S.koi, k = K.sec, H = HEROINES[k], t = tierOf(K.aff[k]), mood = heroMood(k), key = k + t + mood + (K.ep.kaede >= 3 ? 'u' : '');
+  if (force || key !== secKey) { secKey = key; $('secFace').innerHTML = heroPt(k, mood, { vb: VB_FACE }); $('secW').style.setProperty('--hb', H.bg); $('secBub').style.setProperty('--hc', H.col); }
+  setText('secName', H.name); setText('secHeart', '');
   const any = HK.some((h) => epAvail(h)); $('secDot').hidden = !any;
   const ev = K.ev; $('evBan').hidden = !ev || !K.pro;
   if (ev) setText('evBan', `⚠ ${EVDEF[ev.k].name}！ 対処する`);
@@ -4528,6 +4688,7 @@ function secAdvice() {
   if (S.c.filter((c) => !c.job).length >= 8) return s.jobless;
   const ps = S.c.filter((c) => c.job && B(c.job) && B(c.job).k === 'warehouse');
   if (isWork() && ps.length >= 3 && ps.filter((c) => c.task).length / ps.length > 0.9) return s.porter;
+  if (K.quiet && S.t < K.quiet) return null;   /* after a loss she does not chatter cheerfully */
   return tierOf(K.aff[k]) >= 3 && Math.random() < 0.5 ? rpick(s.love) : rpick(s.idle);
 }
 function koiTick() {
@@ -4786,7 +4947,7 @@ function frame(t) {
   }
   if (V3) V3.render(t, dt); else draw(t);
   if (S && t - (frame.lastUi || 0) > 250) { frame.lastUi = t; renderTop(); if (mode) updatePlacebar(); if (t - (frame.lastCh || 0) > 1000) { frame.lastCh = t; checkChapter(); koiTick(); }
-    if (running && t - (frame.lastSec || 0) > 42000) { frame.lastSec = t; if (!uiBusy() && !mode && S.koi.pro) secSay(secAdvice()); } }
+    if (running && t - (frame.lastSec || 0) > 42000) { frame.lastSec = t; if (!uiBusy() && !mode && S.koi.pro) { const a = secAdvice(); if (a) secSay(a); } } }
 }
 function showGame() {
   $('title').hidden = true; $('game').hidden = false;
