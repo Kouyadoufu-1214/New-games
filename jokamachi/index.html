@@ -2964,9 +2964,9 @@ function draw(t) {
 const HILL = 0.6;
 const PAL3 = {
   plaster: '#efe7d6', wood: '#5b3e28', woodM: '#8d6646', woodL: '#c9a273', straw: '#c9a964', kawara: '#59636f', kawaraD: '#3c434d', ita: '#84633f',
-  stone: '#aaa498', stoneD: '#8a857a', red: '#c0432f', indigo: '#2f4f6f', dirt: '#bea87e', yard: '#d8c8a0', black: '#2d2d32', gold: '#e8b830', timber: '#dcc7a2',
+  stone: '#aaa498', stoneD: '#8a857a', red: '#c0432f', indigo: '#2f4f6f', dirt: '#b39d76', yard: '#c6bda6', black: '#2d2d32', gold: '#e8b830', timber: '#dcc7a2',
 };
-const GRASS3 = ['#98b466', '#7c9e52', '#b4a65f', '#e8ebee'];
+const GRASS3 = ['#8cb258', '#6e9a44', '#a39f4e', '#eef0f2'];
 /* ======================= townsfolk look & named characters strolling in town ======================= */
 /* body colour by role (instruction sheet palette) — the face is the character's portrait, the body tells their trade */
 const ROLE_COL = { carp: '#d9822b', clerk: '#3a6ea8', tea: '#8a4a8a', ninja: '#2a3358', farm: '#5f8a3a', merch: '#b8862a', craft: '#7a5230', samurai: '#5a6a7e', villain: '#1e1a1e', town: '#8d6646' };
@@ -3126,20 +3126,21 @@ function make3D() {
     }
   }
   const vMat = TM({ vertexColors: true });
-  const edgeMat = new T.LineBasicMaterial({ color: 0x2b2622, transparent: true, opacity: 0.42 });
+  const edgeMat = new T.LineBasicMaterial({ color: 0x2b2622, transparent: true, opacity: 0.55 });
   const landMat = TM({ vertexColors: true, side: T.DoubleSide });
   const winMat = TM({ color: 0x2a1c10, emissive: 0xffb257, emissiveIntensity: 0 });
   const canvasTex = (w, h, fn, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; };
-  const waterTex = canvasTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#6f94b6'; g.fillRect(0, 0, w, h);
-    const hb = g.createLinearGradient(0, 70, 0, 110); hb.addColorStop(0, 'rgba(255,255,255,0)'); hb.addColorStop(0.5, 'rgba(255,255,255,.2)'); hb.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hb; g.fillRect(0, 70, w, 40);
-    g.strokeStyle = 'rgba(210,228,240,.55)'; g.lineWidth = 3;
-    for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = 22 + k * 42 + Math.sin((x / w) * Math.PI * 4 + k) * 6; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
+  const waterTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#6a92b8'; g.fillRect(0, 0, w, h);
+    const hb = g.createLinearGradient(0, 140, 0, 220); hb.addColorStop(0, 'rgba(255,255,255,0)'); hb.addColorStop(0.5, 'rgba(255,255,255,.2)'); hb.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hb; g.fillRect(0, 140, w, 80);
+    g.strokeStyle = 'rgba(214,232,244,.6)'; g.lineWidth = 5; g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 0; x <= w; x += 8) { const y = 44 + k * 84 + Math.sin((x / w) * Math.PI * 4 + k) * 12; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
   }, true);
+  waterTex.anisotropy = 4;
   waterTex.repeat.set(0.5, 0.5);
   const waterMat = TM({ map: waterTex, transparent: true, opacity: 0.94 });
   const paddyMats = [['#8fb8b0', '#9fd06a'], ['#6c9c42', '#86b856'], ['#d2ae48', '#e6c862'], ['#a99a7a', '#8a7c60']].map(([a, b]) => {
-    const t = canvasTex(64, 64, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let i = 0; i < 4; i++) g.fillRect(0, i * 16 + 4, w, 7); }, true);
+    const t = canvasTex(128, 128, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; for (let i = 0; i < 4; i++) g.fillRect(0, i * 32 + 8, w, 14); }, true); t.anisotropy = 4;
     t.repeat.set(3, 3);
     return TM({ map: t });
   });
@@ -3450,7 +3451,7 @@ function make3D() {
     const pos = [], col = [];
     const quad = (x0, z0, x1, z1, y, c) => { pos.push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0); for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b); };
     const wall = (xa, za, xb, zb, yt, yb, c) => { pos.push(xa, yt, za, xb, yt, zb, xb, yb, zb, xa, yt, za, xb, yb, zb, xa, yb, za); for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b); };
-    const base = { '.': GRASS3[se], f: se === 3 ? '#dfe3e6' : shade(GRASS3[se], 0.86), c: se === 3 ? '#e2dcd4' : '#c69a6a', r: se === 3 ? '#dad8d4' : '#aaa290', h: GRASS3[se] };
+    const base = { '.': GRASS3[se], f: se === 3 ? '#e4e7ea' : shade(GRASS3[se], 0.93), c: se === 3 ? '#e9e6e1' : '#a9744f', r: se === 3 ? '#dad8d4' : '#a29a88', h: GRASS3[se] };
     const bank = new T.Color('#8a6e4c');
     const isW = (x, y) => inb(x, y) && TER[idx(x, y)] === 'w';
     const wpos = [], wuv = [];
@@ -3461,7 +3462,7 @@ function make3D() {
         wuv.push(x, y, x, y + 1, x + 1, y + 1, x, y, x + 1, y + 1, x + 1, y);
         continue;
       }
-      tmpC.set(base[t] || base['.']); tmpC.multiplyScalar(1 + (hh(x, y) - 0.5) * 0.1); if (landLocked(x, y)) tmpC.lerp(LOCKC, 0.55);
+      tmpC.set(base[t] || base['.']); tmpC.multiplyScalar(1 + (hh(x, y) - 0.5) * 0.04); if (landLocked(x, y)) tmpC.lerp(LOCKC, 0.55);
       quad(x, y, x + 1, y + 1, 0, tmpC.clone());
       if (isW(x, y - 1)) wall(x, y, x + 1, y, 0, -0.16, bank);
       if (isW(x, y + 1)) wall(x, y + 1, x + 1, y + 1, 0, -0.16, bank);
@@ -3495,11 +3496,11 @@ function make3D() {
     // roads & bridges
     const rd = [], br = [];
     for (let i = 0; i < N; i++) if (road[i]) (TER[i] === 'w' ? br : rd).push(i);
-    const roadMesh = new T.InstancedMesh(G.box, TM({ color: se === 3 ? 0xcbbba0 : 0xb39770 }), Math.max(1, rd.length));
+    const roadMesh = new T.InstancedMesh(G.box, TM({ color: se === 3 ? 0xa4927a : 0xd8c294 }), Math.max(1, rd.length));
     rd.forEach((i, k) => roadMesh.setMatrixAt(k, mtx(i % W + 0.5, 0.012, ((i / W) | 0) + 0.5, 1, 0.024, 1)));
     roadMesh.count = rd.length; roadMesh.receiveShadow = true; terr.add(roadMesh);
     /* roads: a thin stone kerb along every side that does not continue, and a stone square where three or more roads meet */
-    const stoneCol = se === 3 ? '#d6d4ce' : PAL3.stone, isRoad = (x, y) => inb(x, y) && road[idx(x, y)];
+    const stoneCol = se === 3 ? '#7f786e' : '#8c8476', crossCol = se === 3 ? '#968d80' : '#c2b391', isRoad = (x, y) => inb(x, y) && road[idx(x, y)];
     const kerb = [], cross = [];
     for (const i of rd) {
       const x = i % W, y = (i / W) | 0, nb = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => isRoad(x + dx, y + dy));
@@ -3509,9 +3510,9 @@ function make3D() {
     const kerbM = new T.InstancedMesh(G.box, TM({ color: 0xffffff }), Math.max(1, kerb.length + cross.length));
     kerb.forEach(([x, y, d], k) => {
       const ns = d % 2 === 0, cx = x + 0.5 + (d === 1 ? 0.46 : d === 3 ? -0.46 : 0), cz = y + 0.5 + (d === 2 ? 0.46 : d === 0 ? -0.46 : 0);
-      kerbM.setMatrixAt(k, mtx(cx, 0.017, cz, ns ? 1 : 0.075, 0.034, ns ? 0.075 : 1)); kerbM.setColorAt(k, tmpC.set(stoneCol).multiplyScalar(0.94 + hh(x, y, d) * 0.12));
+      kerbM.setMatrixAt(k, mtx(cx, 0.019, cz, ns ? 1 : 0.085, 0.038, ns ? 0.085 : 1)); kerbM.setColorAt(k, tmpC.set(stoneCol).multiplyScalar(0.94 + hh(x, y, d) * 0.12));
     });
-    cross.forEach((i, k) => { kerbM.setMatrixAt(kerb.length + k, mtx(i % W + 0.5, 0.015, ((i / W) | 0) + 0.5, 0.58, 0.03, 0.58, Math.PI / 4)); kerbM.setColorAt(kerb.length + k, tmpC.set(stoneCol)); });
+    cross.forEach((i, k) => { kerbM.setMatrixAt(kerb.length + k, mtx(i % W + 0.5, 0.015, ((i / W) | 0) + 0.5, 0.6, 0.03, 0.6)); kerbM.setColorAt(kerb.length + k, tmpC.set(crossCol)); });
     kerbM.count = kerb.length + cross.length; kerbM.receiveShadow = true; if (kerbM.instanceColor) kerbM.instanceColor.needsUpdate = true; terr.add(kerbM);
     /* river banks: two courses of small grey stones, the upper one offset by half a stone */
     const bankSt = [];
@@ -3549,6 +3550,18 @@ function make3D() {
       }
     }
     brMesh.count = bk; brMesh.castShadow = true; brMesh.receiveShadow = true; terr.add(brMesh);
+    /* clay land: small dark clods on each free tile (not under snow) */
+    if (se !== 3) {
+      const clods = [];
+      for (let i = 0; i < N; i++) {
+        if (TER[i] !== 'c' || road[i] || occ[i] >= 0) continue;
+        const x = i % W, y = (i / W) | 0;
+        for (let j = 0; j < 3; j++) clods.push([x + 0.2 + hh(x, y, 60 + j) * 0.6, y + 0.2 + hh(x, y, 70 + j) * 0.6, 0.07 + hh(x, y, 80 + j) * 0.06, hh(x, y, 90 + j) * 3]);
+      }
+      const clodM = new T.InstancedMesh(G.dodec, TM({ color: 0x7c5034 }), Math.max(1, clods.length));
+      clods.forEach(([cx, cz, r, ry], k) => clodM.setMatrixAt(k, mtx(cx, 0.01, cz, r * 1.4, r * 0.7, r, ry)));
+      clodM.count = clods.length; clodM.receiveShadow = true; terr.add(clodM);
+    }
     /* grass tufts along the roads (not in winter) */
     if (se !== 3) {
       const tufts = [];
@@ -3738,7 +3751,7 @@ function make3D() {
       const bo = bobj.get(b.id); const top = (bo ? bo.grp.userData.top : 1) + (b.k === 'castle' ? HILL : 0);
       const cx = b.x + b.w / 2, cz = b.y + b.h / 2;
       if (o.text !== txt) { if (o.sp) { labelRoot.remove(o.sp); o.sp.material.dispose(); } o.sp = sprite(txt, false); o.text = txt; labelRoot.add(o.sp); }
-      const dc = cam3.dist, s = dc * 0.04;
+      const dc = cam3.dist, s = dc * 0.034;
       o.sp.visible = showL; o.sp.position.set(cx, top + 0.22, cz); o.sp.scale.set(s * o.sp.userData.aspect, s, 1);
       const w = buildingWarn(b);
       if (o.warn !== w) { if (o.wsp) { labelRoot.remove(o.wsp); o.wsp.material.dispose(); } o.wsp = w ? sprite(w, true) : null; o.warn = w; if (o.wsp) labelRoot.add(o.wsp); }
@@ -3748,7 +3761,7 @@ function make3D() {
     const hasCastle = S.b.some((b) => b.k === 'castle');
     for (const L of staticLabs) {
       L.sp.visible = showL && (L.kind !== 'hill' || !hasCastle) && (!L.kind.startsWith('land') || landLocked(Math.round(L.sp.position.x), Math.round(L.sp.position.z)));
-      const s = cam3.dist * 0.04 * (L.sp.userData.lines || 1); L.sp.scale.set(s * L.sp.userData.aspect, s, 1);
+      const s = cam3.dist * 0.034 * (L.sp.userData.lines || 1); L.sp.scale.set(s * L.sp.userData.aspect, s, 1);
     }
   }
   function addStatic(text, x, y, z, kind) { const sp = sprite(text, false); sp.position.set(x, y, z); labelRoot.add(sp); staticLabs.push({ sp, kind }); }
@@ -3906,8 +3919,8 @@ function make3D() {
   /* ---- light & sky ---- */
   /* four light stages — morning, noon, evening (orange), night — blended by the hour. The sun stays in the north-west,
      so every shadow falls to the south-east with the same weight all day. [hour, sun, sun strength, sky, sky strength, background] */
-  const LKEY = [[4.6, '#9fb2e0', 0.32, '#5d6a96', 0.42, '#141a2c'], [6.3, '#ffd2a2', 0.58, '#ffe4c8', 0.52, '#ecd4b8'], [9, '#fff2d8', 0.66, '#fff4e0', 0.58, '#e6dcc6'],
-    [15.6, '#fff2d8', 0.66, '#fff4e0', 0.58, '#e6dcc6'], [17.8, '#ff9c52', 0.62, '#ffc084', 0.56, '#efb784'], [19.4, '#9fb2e0', 0.32, '#5d6a96', 0.42, '#141a2c']]
+  const LKEY = [[4.6, '#a9bbe6', 0.36, '#6a77a2', 0.46, '#141a2c'], [6.3, '#ffd2a2', 0.58, '#ffe4c8', 0.52, '#ecd4b8'], [9, '#fff2d8', 0.66, '#fff4e0', 0.58, '#e6dcc6'],
+    [15.6, '#fff2d8', 0.66, '#fff4e0', 0.58, '#e6dcc6'], [17.8, '#ffbc86', 0.64, '#ffdcb8', 0.58, '#f0c79c'], [19.4, '#a9bbe6', 0.36, '#6a77a2', 0.46, '#141a2c']]
     .map(([h, a, ai, b, bi, c]) => [h, new T.Color(a), ai, new T.Color(b), bi, new T.Color(c)]);
   sun.position.set(W / 2 - 20, 34, H / 2 - 20);
   function updateLights() {
@@ -3968,7 +3981,7 @@ function make3D() {
     reset() { for (const [, o] of bobj) disposeGroup(o.grp); bobj.clear(); for (const [, o] of labs) { if (o.sp) labelRoot.remove(o.sp); if (o.wsp) labelRoot.remove(o.wsp); } labs.clear(); lastSeason = -1; },
     render(t, dt) {
       if (!S || CW < 10) return;
-      if (dt > 0 && !window.__fixedQuality) { perf.avg = perf.avg * 0.95 + dt * 0.05; perf.n++; if (perf.n > 120 && perf.avg > 0.045 && perf.level < 2) { perf.level++; perf.n = 0; if (perf.level === 1) { renderer.setPixelRatio(1); api.resize(); } else { sun.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } } }
+      if (dt > 0 && !window.__fixedQuality) { perf.avg = perf.avg * 0.95 + dt * 0.05; perf.n++; if (perf.n > 120 && perf.avg > 0.045 && perf.level < 3) { perf.level++; perf.n = 0; if (perf.level === 1) { renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); api.resize(); } else if (perf.level === 2) { sun.castShadow = false; renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } else { renderer.setPixelRatio(1); api.resize(); } } }
       if (terrainDirty || season() !== lastSeason) { buildTerrain3(); terrainDirty = false; }
       syncBuildings(); updateAgents(t); updateLights(); updateGlow(); updateOverlays(t); updateSmoke(dt); updateParticles(t, dt);
       waterTex.offset.set((t * 0.00003) % 1, (t * 0.000015) % 1);
