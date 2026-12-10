@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>エフェクター・ラボ</title>
+<meta name="claude:search" content="ZOOMのギター・ベース・アコースティック用マルチエフェクターとMultiStomp全19機種を、ブラウザで鳴らして比べられるエフェクター比較アプリ。自分だけのエフェクターボードを組んで合計価格や機能をチェックし、合成ギターや自分のギター入力で音を試せる。価格差・スペック・機能の違いを比較表とレーダーチャートで表示し、エフェクト音当てクイズや価格当てゲーム、予算ミッションでも遊べる。ペダルボードシミュレーター、マルチエフェクター図鑑。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>エフェクター・ラボ <b>ZOOM編</b></h1>
+      <p>現行19機種を、鳴らして・比べて・自分のボードに組む</p>
+    </div>
+    <nav class="tabs" aria-label="画面">
+      <a href="#board" data-v="board">ボード</a>
+      <a href="#catalog" data-v="catalog">図鑑</a>
+      <a href="#compare" data-v="compare">比較</a>
+      <a href="#game" data-v="game">ゲーム</a>
+    </nav>
+  </div>
+</header>
+
+<section class="transport" aria-label="再生">
+  <div class="wrap">
+    <button class="play" id="playBtn" type="button"><svg viewBox="0 0 14 14"><path d="M2 1l11 6-11 6z"/></svg><span>再生</span></button>
+    <label class="ctl"><span class="lbl">フレーズ</span> <select id="phraseSel" aria-label="フレーズ"></select></label>
+    <label class="ctl"><span class="lbl">楽器</span> <select id="instrSel" aria-label="楽器"><option value="electric">エレキ</option><option value="bass">ベース</option><option value="acoustic">アコギ</option></select></label>
+    <button class="btn" id="bypassBtn" type="button" aria-pressed="false">原音と比べる</button>
+    <details class="inputs" id="inputs">
+      <summary>自分の音で試す</summary>
+      <div class="inbox">
+        <p>オーディオインターフェースにギターをつなぐと、自分の演奏にボードのエフェクトがかかります。ハウリングを防ぐためヘッドホン推奨。</p>
+        <div class="row"><button class="btn" id="micBtn" type="button">ギター／マイク入力をオン</button><span class="tuner" id="tuner" aria-live="polite"></span></div>
+        <label class="ctl">音声ファイルを鳴らす <input type="file" id="fileIn" accept="audio/*"></label>
+        <button class="btn" id="fileStop" type="button" hidden>ファイル再生を止める</button>
+        <p class="muted" id="inMsg"></p>
+      </div>
+    </details>
+    <label class="ctl" title="自動：ボードにアンプが無いときはクリーンアンプを通して鳴らします"><span class="lbl">出力</span> <select id="outSel" aria-label="出力"><option value="auto">自動</option><option value="amp">常にアンプ</option><option value="line">ライン直</option></select></label>
+    <label class="ctl vol"><span class="lbl">音量</span> <input type="range" id="vol" aria-label="音量" min="0" max="1" step="0.01" value="0.8"></label>
+    <div class="now" id="nowPlaying" aria-live="polite"></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <!-- ボード -->
+  <section class="view" id="view-board" aria-label="エフェクターボード">
+    <div class="bhead">
+      <div>
+        <label for="boardTitle" class="sample">ボード名</label><br>
+        <input type="text" id="boardTitle" value="マイボード" maxlength="40">
+      </div>
+      <div class="row">
+        <button class="btn pri" type="button" data-act="add">＋ ペダルを追加</button>
+        <select id="exampleSel" aria-label="例のボードを読み込む"><option value="">例のボードを読み込む</option></select>
+        <button class="btn" type="button" id="saveBtn">保存</button>
+        <select id="loadSel" aria-label="保存したボード"><option value="">保存したボード</option></select>
+        <button class="btn" type="button" id="clearBtn">空にする</button>
+      </div>
+    </div>
+    <div class="stage"><div class="board" id="board"></div></div>
+    <div class="scope">
+      <div class="legend"><span><i style="background:var(--mute)"></i>原音（ギター本体）</span><span><i style="background:var(--accent)"></i>ボードを通した音</span><span>周波数ごとの音の大きさ（左が低音、右が高音）</span></div>
+      <div class="fig scopebox"><canvas id="scope" aria-label="原音とエフェクト後の周波数スペクトル"></canvas></div>
+    </div>
+    <div class="bgrid">
+      <div class="panel" id="editor"></div>
+      <aside class="panel" id="summary"></aside>
+    </div>
+  </section>
+
+  <!-- 図鑑 -->
+  <section class="view" id="view-catalog" aria-label="図鑑">
+    <h2>ZOOM マルチエフェクター図鑑</h2>
+    <p class="muted" style="margin:0">ギター7・ベース4・アコースティック2・MultiStomp 6。カードの絵をタップすると詳しいスペック、「試奏」でその機種らしいパッチを鳴らします。</p>
+    <div class="ctools">
+      <div class="row" id="catChips"></div>
+      <label class="ctl">並び順 <select id="catSort">
+        <option value="price">価格が安い順</option><option value="price-d">価格が高い順</option><option value="fx">エフェクト数が多い順</option>
+        <option value="simul">同時使用数が多い順</option><option value="year">新しい順</option></select></label>
+      <input type="text" id="catQ" placeholder="機種名・機能で検索" aria-label="検索">
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- 比較 -->
+  <section class="view" id="view-compare" aria-label="比較">
+    <h2 id="cmpTitle">比較</h2>
+    <p class="muted" id="cmpSub" style="margin:0"></p>
+    <div class="cpick" id="cpick"></div>
+    <div class="cgrid">
+      <div class="panel">
+        <h3>価格（税込の目安）</h3>
+        <div class="bars" id="cmpPrice"></div>
+        <h3 style="margin-top:16px">1万円あたりのエフェクト数</h3>
+        <div class="bars" id="cmpValue"></div>
+        <p class="sample">* は推定価格。コスパは「エフェクト数 ÷ 価格」で、音の良さは含みません。</p>
+      </div>
+      <div class="panel">
+        <h3>6項目のバランス</h3>
+        <div class="legend2" id="radarLegend"></div>
+        <div class="fig radar"><svg id="radar" role="img" aria-label="選んだ機種の6項目レーダーチャート"></svg></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-bottom:18px">
+      <h3>価格差で何が変わる？</h3>
+      <div class="diff" id="cmpDiff"></div>
+    </div>
+    <div class="panel" style="margin-bottom:18px">
+      <h3>聴き比べ</h3>
+      <div class="row" style="margin-bottom:10px"><label class="ctl">フレーズ <select id="cmpPhrase"><option value="">各パッチのおすすめ</option></select></label></div>
+      <div class="listen" id="cmpListen"></div>
+    </div>
+    <div class="panel">
+      <h3>スペック比較表</h3>
+      <div class="scroll"><table id="cmpTable"></table></div>
+    </div>
+  </section>
+
+  <!-- ゲーム -->
+  <section class="view" id="view-game" aria-label="ゲーム">
+    <h2>耳と相場観を鍛える</h2>
+    <div class="ggrid">
+      <div class="panel" id="quiz"></div>
+      <div class="panel" id="hilo"></div>
+    </div>
+    <div class="panel" style="margin-top:18px" id="missions"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h3>データと音について</h3>
+    <p>価格は2026年12月時点で確認できた国内販売店の掲載例・メーカー直販価格（税込）です。販売店や時期で変わります。<b>*</b> 付きは米国価格や旧価格から出した目安（推定）です。スペックはメーカー・販売店の公開情報をもとにしており、「要確認」の項目は公開情報で確定できなかったものです。</p>
+    <p>音はWeb Audioで各エフェクトの仕組みを再現した「イメージ音」で、実機の音そのものではありません。機種ごとのアンプ方式（従来型／Multi-Layer IR／フラッグシップ／DNA Engine）の違いも、傾向をイメージしたものです。</p>
+    <p>ZOOM、MultiStomp、各製品名は株式会社ズームの商標または登録商標です。このアプリは非公式の比較ツールで、メーカーとは関係ありません。</p>
+    <h3>主な出典</h3>
+    <ul id="sources"></ul>
+  </div>
+</footer>
+
+<dialog id="dlg"></dialog>
+<div class="tip" id="tip"></div>
+<button class="fab" id="fab" type="button" aria-label="再生"><svg viewBox="0 0 14 14"><path d="M2 1l11 6-11 6z"/></svg></button>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
