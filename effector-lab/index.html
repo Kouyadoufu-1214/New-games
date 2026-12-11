@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>エフェクター・ラボ</title>
-<meta name="claude:search" content="ZOOMのギター・ベース・アコースティック用マルチエフェクターとMultiStomp全19機種を、ブラウザで鳴らして比べられるエフェクター比較アプリ。自分だけのエフェクターボードを組んで合計価格や機能をチェックし、合成ギターや自分のギター入力で音を試せる。価格差・スペック・機能の違いを比較表とレーダーチャートで表示し、エフェクト音当てクイズや価格当てゲーム、予算ミッションでも遊べる。ペダルボードシミュレーター、マルチエフェクター図鑑。">
+<meta name="claude:search" content="BOSSの現行コンパクトエフェクター（SD-1、BD-2、DS-1、DD-8、RV-6、技 Waza Craftなど）とIbanez TS9、RAT2、Big Muff、MXR、tc electronic、Xoticの定番機、ZOOMのマルチエフェクターを、ブラウザで鳴らして比べられるエフェクター比較アプリ。実機と同じ名前のつまみを回して音を作り、自分だけのエフェクターボードを組んで合計価格・電源・機能をチェック。ライバル機との価格差と違い、同じフレーズを通した音の形（周波数特性）、スペック比較表を表示。音当て・機種当てクイズ、価格当てゲーム、予算ミッションでも遊べる。ペダルボードシミュレーター、コンパクトエフェクター図鑑。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -14,8 +14,8 @@
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <h1>エフェクター・ラボ <b>ZOOM編</b></h1>
-      <p>現行19機種を、鳴らして・比べて・自分のボードに組む</p>
+      <h1>エフェクター・ラボ <b>コンパクト</b></h1>
+      <p>BOSSを中心にコンパクト66台＋ZOOMマルチ19機種を、鳴らして・比べて・自分のボードに組む</p>
     </div>
     <nav class="tabs" aria-label="画面">
       <a href="#board" data-v="board">ボード</a>
@@ -77,14 +77,16 @@
 
   <!-- 図鑑 -->
   <section class="view" id="view-catalog" aria-label="図鑑">
-    <h2>ZOOM マルチエフェクター図鑑</h2>
-    <p class="muted" style="margin:0">ギター7・ベース4・アコースティック2・MultiStomp 6。カードの絵をタップすると詳しいスペック、「試奏」でその機種らしいパッチを鳴らします。</p>
+    <h2>エフェクター図鑑</h2>
+    <p class="muted" style="margin:0" id="catIntro"></p>
     <div class="ctools">
       <div class="row" id="catChips"></div>
+      <label class="ctl">メーカー <select id="catBrand"></select></label>
       <label class="ctl">並び順 <select id="catSort">
-        <option value="price">価格が安い順</option><option value="price-d">価格が高い順</option><option value="fx">エフェクト数が多い順</option>
-        <option value="simul">同時使用数が多い順</option><option value="year">新しい順</option></select></label>
-      <input type="text" id="catQ" placeholder="機種名・機能で検索" aria-label="検索">
+        <option value="price">価格が安い順</option><option value="price-d">価格が高い順</option><option value="fx">モード数・エフェクト数が多い順</option>
+        <option value="year">新しい順</option><option value="name">型番順</option><option value="simul">同時使用数が多い順（マルチ）</option></select></label>
+      <input type="text" id="catQ" placeholder="機種名・メーカー・機能で検索" aria-label="検索">
+      <span class="muted" id="catCount" aria-live="polite"></span>
     </div>
     <div class="cards" id="cards"></div>
   </section>
@@ -98,14 +100,22 @@
       <div class="panel">
         <h3>価格（税込の目安）</h3>
         <div class="bars" id="cmpPrice"></div>
-        <h3 style="margin-top:16px">1万円あたりのエフェクト数</h3>
-        <div class="bars" id="cmpValue"></div>
-        <p class="sample">* は推定価格。コスパは「エフェクト数 ÷ 価格」で、音の良さは含みません。</p>
+        <div id="valueBox"><h3 style="margin-top:16px">1万円あたりのエフェクト数</h3>
+        <div class="bars" id="cmpValue"></div></div>
+        <div id="cmpQuick" hidden><h3 style="margin-top:16px">ひと目で比べる</h3><div class="scroll"><table class="mini" id="cmpQuickT"></table></div></div>
+        <p class="sample" id="cmpNote"></p>
       </div>
-      <div class="panel">
+      <div class="panel" id="radarPanel">
         <h3>6項目のバランス</h3>
         <div class="legend2" id="radarLegend"></div>
         <div class="fig radar"><svg id="radar" role="img" aria-label="選んだ機種の6項目レーダーチャート"></svg></div>
+      </div>
+      <div class="panel" id="shapePanel" hidden>
+        <h3>音の形：周波数ごとの音の大きさ</h3>
+        <div class="legend2" id="shapeLegend"></div>
+        <div class="fig shape"><svg id="shape" role="img" aria-label="選んだ機種に同じフレーズを通したときの、周波数ごとの音の大きさ"></svg></div>
+        <p class="sample" id="shapeNote"></p>
+        <details class="sdata"><summary>数値で見る</summary><div class="scroll"><table id="shapeTable"></table></div></details>
       </div>
     </div>
     <div class="panel" style="margin-bottom:18px">
@@ -137,9 +147,9 @@
 <footer>
   <div class="wrap">
     <h3>データと音について</h3>
-    <p>価格は2026年12月時点で確認できた国内販売店の掲載例・メーカー直販価格（税込）です。販売店や時期で変わります。<b>*</b> 付きは米国価格や旧価格から出した目安（推定）です。スペックはメーカー・販売店の公開情報をもとにしており、「要確認」の項目は公開情報で確定できなかったものです。</p>
-    <p>音はWeb Audioで各エフェクトの仕組みを再現した「イメージ音」で、実機の音そのものではありません。機種ごとのアンプ方式（従来型／Multi-Layer IR／フラッグシップ／DNA Engine）の違いも、傾向をイメージしたものです。</p>
-    <p>ZOOM、MultiStomp、各製品名は株式会社ズームの商標または登録商標です。このアプリは非公式の比較ツールで、メーカーとは関係ありません。</p>
+    <p>コンパクトの価格は、価格.comに掲載された新品最安値の例（税込・2025〜2026年の掲載）です。ZOOMのマルチは2026年12月時点で確認できた国内販売店の掲載例・メーカー直販価格（税込）です。どちらも販売店や時期で変わります。<b>*</b> 付きは国内価格を確認できず、同じシリーズの価格や米国価格から出した目安（推定）です。スペックはメーカー・販売店の公開情報をもとにしており、「要確認」の項目は公開情報で確定できなかったものです。</p>
+    <p>音はWeb Audioで各エフェクトの仕組みを再現した「イメージ音」で、実機の音そのものではありません。つまみの名前は実機と同じですが、効き方はイメージです。比較画面の「音の形」も、このアプリの音を測ったものです。</p>
+    <p>BOSS、Waza Craft、ZOOM、MultiStomp、Ibanez、Tube Screamer、Pro Co、RAT、Electro-Harmonix、Big Muff、MXR、Dunlop、Cry Baby、tc electronic、Xotic および各製品名は、それぞれの権利者の商標または登録商標です。このアプリは非公式の比較ツールで、各メーカーとは関係ありません。</p>
     <h3>主な出典</h3>
     <ul id="sources"></ul>
   </div>
@@ -149,6 +159,7 @@
 <div class="tip" id="tip"></div>
 <button class="fab" id="fab" type="button" aria-label="再生"><svg viewBox="0 0 14 14"><path d="M2 1l11 6-11 6z"/></svg></button>
 <script src="js/data.js"></script>
+<script src="js/compacts.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/app.js"></script>
 </body>

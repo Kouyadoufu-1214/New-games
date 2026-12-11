@@ -14,14 +14,18 @@ window.EFL = window.EFL || {};
     pitch:  { name: 'ピッチ',       short: 'PIT', color: '#8a5cf6' },
     delay:  { name: 'ディレイ',     short: 'DLY', color: '#13a8b8' },
     reverb: { name: 'リバーブ',     short: 'REV', color: '#d4508c' },
-    aco:    { name: 'アコースティック', short: 'ACO', color: '#b07a3c' }
+    aco:    { name: 'アコースティック', short: 'ACO', color: '#b07a3c' },
+    util:   { name: 'ユーティリティ', short: 'UTL', color: '#8b8f96' }
   };
 
   E.PARAM_LABEL = {
     drive: 'ドライブ', tone: 'トーン', level: 'レベル', gain: 'ゲイン', bass: 'ベース', mid: 'ミドル',
     treble: 'トレブル', sustain: 'サステイン', low: 'ロー', high: 'ハイ', rate: 'レイト', depth: 'デプス',
     mix: 'ミックス', fb: 'フィードバック', time: 'タイム', decay: 'ディケイ', pos: 'ペダル', sens: 'センス',
-    reso: 'レゾナンス', freq: '周波数', bits: 'ビット', body: 'ボディ', top: 'トップ'
+    reso: 'レゾナンス', freq: '周波数', bits: 'ビット', body: 'ボディ', top: 'トップ',
+    midf: 'ミッド周波数', blend: 'ブレンド', attack: 'アタック', ratio: 'レシオ', release: 'リリース', thresh: 'スレッショルド',
+    manual: 'マニュアル', wave: '波形', pattern: 'パターン', direct: '原音', oct1: '1oct下', oct2: '2oct下', speed: 'スピード',
+    rev: 'リバーブ', lvlb: 'Bレベル', b1: '帯域1', b2: '帯域2', b3: '帯域3', b4: '帯域4', b5: '帯域5', b6: '帯域6', b7: '帯域7'
   };
 
   // id: [表示名, カテゴリ, エンジン, 初期値, オプション, 聴きどころ]
@@ -74,7 +78,19 @@ window.EFL = window.EFL || {};
     plate:    ['プレート', 'reverb', 'reverb', { decay: .5, tone: .65, mix: .35 }, { kind: 'plate' }, '明るく密度の高い残響'],
     spring:   ['スプリング', 'reverb', 'reverb', { decay: .45, tone: .6, mix: .35 }, { kind: 'spring' }, 'ビヨンとしたバネの残響'],
     shimmer:  ['シマー', 'reverb', 'reverb', { decay: .75, tone: .6, mix: .45 }, { kind: 'shimmer' }, 'キラキラと上に昇る残響'],
-    body:     ['ボディ・レゾナンス', 'aco', 'body', { body: .6, top: .5 }, {}, '箱鳴りを足して生っぽく']
+    body:     ['ボディ・レゾナンス', 'aco', 'body', { body: .6, top: .5 }, {}, '箱鳴りを足して生っぽく'],
+    harm3:    ['ハーモニー（+3度）', 'pitch', 'pitch', { mix: .45 }, { semis: 4 }, '3度上がハモる'],
+    detune:   ['デチューン', 'pitch', 'chorus', { rate: .12, depth: .18, mix: .5 }, { base: .009 }, '少しずらした音を重ねて厚くする'],
+    octave:   ['オクターバー（2声）', 'pitch', 'octave', { direct: .6, oct1: .6, oct2: 0 }, {}, '1〜2オクターブ下が重なる'],
+    synth:    ['ギターシンセ', 'pitch', 'synth', { tone: .5, mix: .7, direct: .3, reso: .5 }, { kind: 'lead' }, 'ギターがシンセの音になる'],
+    gate:     ['ノイズサプレッサー', 'dyn', 'gate', { thresh: .4, decay: .45 }, {}, '弾いていない時のノイズと余韻をカット'],
+    geq:      ['7バンドEQ', 'filter', 'geq', { b1: .5, b2: .5, b3: .5, b4: .5, b5: .5, b6: .5, b7: .5, level: .5 }, {}, '7つの帯域を細かく補正'],
+    slicer:   ['スライサー', 'mod', 'slicer', { rate: .5, pattern: .2, mix: .85, direct: 0 }, {}, '音を刻んでリズムにする'],
+    rotary:   ['ロータリー', 'mod', 'rotary', { speed: .25, drive: .3, level: .6 }, {}, 'スピーカーが回るような揺れと広がり'],
+    acosim:   ['アコースティック・シミュレーター', 'aco', 'acosim', { top: .55, body: .6, level: .6, rev: .2 }, {}, 'エレキをアコギ風の音に'],
+    tuner:    ['チューナー', 'util', 'thru', {}, {}, '音程を合わせる（音は変わらない）'],
+    loop:     ['ルーパー', 'util', 'thru', {}, {}, '弾いたフレーズを録音して重ねる'],
+    lvl:      ['ラインセレクター', 'util', 'clean', { level: .5, lvlb: .65 }, {}, '音量やループを切り替える']
   };
   E.FX = {};
   Object.keys(F).forEach(function (id) {
@@ -97,10 +113,17 @@ window.EFL = window.EFL || {};
   const P = (name, phrase, ...blocks) => ({ name: name, phrase: phrase, blocks: blocks.map(b => ({ fx: b[0], v: b[1] || {} })) });
 
   E.GROUPS = {
-    guitar: { name: 'ギター用マルチ', color: '#e5322d' },
-    bass: { name: 'ベース用マルチ', color: '#2f80ed' },
-    aco: { name: 'アコースティック用', color: '#b07a3c' },
-    ms: { name: 'MultiStomp', color: '#13a8b8' }
+    c_drive: { name: '歪み', short: '歪み', kind: 'compact' },
+    c_mod: { name: 'モジュレーション', short: '揺れ系', kind: 'compact' },
+    c_time: { name: 'ディレイ・リバーブ', short: '空間系', kind: 'compact' },
+    c_dyn: { name: 'コンプ・EQ・ワウ', short: 'コンプ・EQ', kind: 'compact' },
+    c_pitch: { name: 'ピッチ・シンセ・アンプ', short: 'ピッチ・他', kind: 'compact' },
+    c_util: { name: 'チューナー・ルーパー', short: 'チューナー等', kind: 'compact' },
+    c_bass: { name: 'ベース用コンパクト', short: 'ベース用', kind: 'compact' },
+    guitar: { name: 'ZOOM ギター用マルチ', short: 'ZOOMマルチ', kind: 'multi' },
+    bass: { name: 'ZOOM ベース用マルチ', short: 'ZOOMベース', kind: 'multi' },
+    aco: { name: 'ZOOM アコースティック用', short: 'ZOOMアコ', kind: 'multi' },
+    ms: { name: 'ZOOM MultiStomp', short: 'MultiStomp', kind: 'multi' }
   };
 
   E.TIERS = {
@@ -361,12 +384,23 @@ window.EFL = window.EFL || {};
       patches_: [P('ミッドブーストOD', 'riff', ['od']), P('ハイゲイン', 'riff', ['hidist']), P('ファズ', 'lead', ['fuzz']), P('OD→ディスト', 'riff', ['transod'], ['dist'])]
     }
   ];
-  E.MODELS.forEach(m => { m.presets = m.patches_; delete m.patches_; });
+  E.MODELS.forEach(m => { m.presets = m.patches_; delete m.patches_; m.kind = 'multi'; m.brand = 'ZOOM'; m.fxs = m.fx; });
   E.byId = id => E.MODELS.find(m => m.id === id);
 
   // 機種がカバーする機能（カテゴリ＋機能）
   E.caps = function (m) {
     const c = {};
+    if (m.kind === 'compact') {
+      m.lib.forEach(id => { const k = E.FX[id].cat; if (k !== 'util') c[k] = true; });
+      if (m.lib.some(id => E.FX[id].engine === 'comp')) c.comp = true;
+      if (m.tuner) c.tuner = true;
+      if (m.looper) c.looper = true;
+      if (m.rhythm) c.rhythm = true;
+      if (m.exp) c.exp = true;
+      if (m.group === 'c_bass') c.bass = true;
+      if (m.lib.indexOf('acosim') >= 0) c.aco = true;
+      return c;
+    }
     m.lib.forEach(id => { c[E.FX[id].cat] = true; });
     if (m.lib.indexOf('comp') >= 0) c.comp = true;
     if (m.looper) c.looper = true;
@@ -383,7 +417,8 @@ window.EFL = window.EFL || {};
   E.CAP_LABEL = {
     drive: '歪み', amp: 'アンプ', dyn: 'ダイナミクス', filter: 'フィルター／ワウ', mod: 'モジュレーション', pitch: 'ピッチ',
     delay: 'ディレイ', reverb: 'リバーブ', aco: 'アコギ向け', looper: 'ルーパー', rhythm: 'リズム', usbAudio: 'USBオーディオ',
-    exp: 'エクスプレッション', ir: 'IR読込', tuner: 'チューナー', bass: 'ベース用機種', comp: 'コンプ', msOnly: 'MultiStompのみ'
+    exp: 'エクスプレッション', ir: 'IR読込', tuner: 'チューナー', bass: 'ベース用機種', comp: 'コンプ', msOnly: 'MultiStompのみ',
+    compactOnly: 'コンパクトだけ', wazaOnly: 'BOSSはWaza Craftだけ', drive2: '歪みペダル2台以上', util: 'ユーティリティ'
   };
 
   E.PHRASES = {
@@ -396,6 +431,11 @@ window.EFL = window.EFL || {};
   };
 
   E.MISSIONS = [
+    { id: 'c1', name: 'コンパクト3点セット', budget: 40000, need: ['compactOnly', 'tuner', 'drive', 'delay'], text: 'コンパクトだけで4万円以内。チューナー・歪み・ディレイを揃えよう' },
+    { id: 'c2', name: '王道ボード', budget: 110000, need: ['compactOnly', 'tuner', 'comp', 'drive2', 'mod', 'delay', 'reverb'], text: 'コンパクトだけで11万円以内。チューナー→コンプ→歪み2台→揺れ系→ディレイ→リバーブ' },
+    { id: 'c3', name: '歪み2段積み', budget: 30000, need: ['compactOnly', 'drive2'], text: '3万円以内で歪みペダルを2台。ブースター＋メインの組み合わせを試そう' },
+    { id: 'c4', name: '技（Waza）で固める', budget: 120000, need: ['wazaOnly', 'tuner', 'drive', 'mod', 'delay'], text: 'BOSSはWaza Craftだけで、チューナー・歪み・揺れ系・ディレイを12万円以内に' },
+    { id: 'c5', name: 'ベースのコンパクト・ボード', budget: 70000, need: ['compactOnly', 'bass', 'tuner', 'comp', 'drive'], text: 'コンパクトだけで7万円以内。ベース用にチューナー・コンプ・歪みを' },
     { id: 'm1', name: 'はじめての足元', budget: 20000, need: ['drive', 'delay', 'reverb', 'tuner'], text: '2万円以内で、歪み・ディレイ・リバーブ・チューナーを揃えよう' },
     { id: 'm2', name: '練習の鬼', budget: 25000, need: ['amp', 'looper', 'rhythm'], text: '2.5万円以内で、アンプ・ルーパー・リズムを揃えて一人練習' },
     { id: 'm3', name: '宅録スターター', budget: 40000, need: ['amp', 'usbAudio', 'delay', 'reverb', 'rhythm'], text: '4万円以内で、PCに直接録音できる環境を作ろう' },
@@ -405,6 +445,12 @@ window.EFL = window.EFL || {};
   ];
 
   E.EXAMPLE_BOARDS = [
+    { name: '王道コンパクトボード', pedals: [{ m: 'tu3' }, { m: 'cs3' }, { m: 'sd1' }, { m: 'bd2' }, { m: 'ch1' }, { m: 'dd8' }, { m: 'rv6' }] },
+    { name: 'Waza Craftボード', pedals: [{ m: 'tu3w' }, { m: 'sd1w', p: 1 }, { m: 'bd2w', p: 1 }, { m: 'ce2w' }, { m: 'dm2w' }] },
+    { name: '名機の歪み4台', pedals: [{ m: 'ts9' }, { m: 'rat2' }, { m: 'bigmuff' }, { m: 'ds1' }] },
+    { name: 'MXR×tc electronic', pedals: [{ m: 'polytune3' }, { m: 'dynacomp' }, { m: 'distplus' }, { m: 'phase90' }, { m: 'carboncopy' }, { m: 'hof2' }] },
+    { name: 'ベース・コンパクト', pedals: [{ m: 'tu3' }, { m: 'bc1x' }, { m: 'bb1x' }, { m: 'ceb3' }, { m: 'geb7' }] },
+    { name: 'コンパクト＋MultiStomp', pedals: [{ m: 'tu3' }, { m: 'bd2' }, { m: 'ms70cdrp' }, { m: 'rc1' }] },
     { name: 'はじめての1台', pedals: [{ m: 'g1xfour', p: 0 }] },
     { name: 'MultiStompフルコンボ', pedals: [{ m: 'ms200dp', p: 0 }, { m: 'ms80irp', p: 1 }, { m: 'ms50gp', p: 0 }, { m: 'ms70cdrp', p: 0 }, { m: 'ms90lpp', p: 0 }] },
     { name: '歪み＋空間の2台', pedals: [{ m: 'ms200dp', p: 1 }, { m: 'ms70cdrp', p: 0 }] },
